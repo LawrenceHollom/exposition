@@ -1,0 +1,238 @@
+%----------------------------------------------------------%
+
+%% Global stuff
+\documentclass[reqno,a4paper,11pt]{article}
+\input{header.tex}
+
+% More margin shenanigans
+\usepackage{scrextend}
+
+% Messing around with section headings
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+
+\titleformat{\section}{\centering\bfseries\scshape\Large}{\thesection}{1em}{}
+\titleformat{\subsection}{\bfseries\scshape\large}{\thesubsection}{1em}{}
+\renewcommand{\abstractname}{\scshape Abstract}
+
+%----------------------------------------------------------%
+
+%% Document specific definitions
+
+%% Comments
+\newcommand{\lhc}[1]{\textcolor{blue}{[~\textbf{Lawrence}: #1~]}}
+\newcommand{\lh}[1]{\textcolor{blue}{#1}}
+
+%----------------------------------------------------------%
+
+\begin{document}
+
+\title{\textsc{\bfseries Banaszczyk's $O(\sqrt{\log d})$ bound for Koml\'os}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\author{\textsc{Lawrence Hollom}\footnotemark[1]}
+
+\footnotetext[1]{\href{mailto:lawrence.hollom@epfl.ch}{lawrence.hollom@epfl.ch}. Institute of Mathematics, EPFL, CH-1015 Lausanne, Switzerland}
+
+\renewcommand{\thefootnote}{\arabic{footnote}}
+
+\date{}
+
+\maketitle
+
+%----------------------------------------------------------%
+
+\lhc{Todo: get the equation out of the title, figure out how to get rid of the ``0.'' in the numbering, make the writing less rubbish.}
+
+We prove the following theorem, originally due to Banaszczyk \cite{Ban98}.
+The proof is simplified and streamlined as much as possible for the conceptually simplest proof of the following, paying no attention to the constant.
+
+\begin{theorem}
+	\label{thm:main}
+	For all $v_1,\dotsc,v_n \in \RR^d$ with $\norm{v_i}_2 \leq 1$ for all $i$, there are signs $\eps_1,\dotsc,\eps_n\in\set{-1,+1}$ such that
+	\begin{equation}
+		\norm[\bigg]{\sum_{i=1}^n \eps_i v_i}_\infty \leq 10^4 \sqrt{\log d}.
+	\end{equation}
+\end{theorem}
+
+The proof runs by \lhc{put outline here.}
+
+\begin{definition}
+	$\gamma_d$ is the standard Gaussian measure on $\RR^d$ with density $\phi_d$ given by
+	\begin{equation*}
+		\phi_d(x) \defined (2\pi)^{-d/2} \exp\p[\Big]{\frac{-\norm{x}_2^2}{2}}.
+	\end{equation*}
+	We will drop the subscript of $d$ when $d=1$.
+\end{definition}
+
+Here is a triviality:
+\begin{equation}
+	\label{eq:trivial-bound}
+	\phi(x) \leq \frac{1}{2}
+\end{equation}
+
+We need to use the following bound, which follows from simple computations \lhc{which we should perhaps carry out.}
+
+\begin{fact}
+	\label{fact:convex-ish}
+	For all points $x,y\in \RR^d$, we have
+	\begin{equation*}
+		\phi_d(x + y) + \phi_d(x-y) \geq 2\phi_d(x)\phi_d(y).
+	\end{equation*}
+\end{fact}
+
+The key definition is the following.
+
+\lhc{todo: be a bit careful about what properties we need $K$ to have.}
+
+\begin{definition}
+	Given a set $K\sseq \RR^d$ and a vector $u\in \RR^d$, define the \emph{transformed set} by
+	\begin{equation*}
+		T_u K \defined \p[\big]{(K-u) + (K+u)} + [-2u, 2u],
+	\end{equation*}
+	where $[-2u, 2u]$ is the convex hull in $\RR^d$ of $\set{-2u, 2u}$.
+\end{definition}
+
+The key lemma is the following.
+
+\begin{lemma}
+	\label{lem:key}
+	Let $K\sseq \RR^d$ have $\gamma_d(K) \geq 1/2$.
+	If $u\in\RR^d$ has length $r\defined \norm{u}_2 \leq 10^{-3}$, then
+	\begin{equation*}
+		\gamma_d(T_u K) \geq \gamma_d(K).
+	\end{equation*}
+\end{lemma}
+
+Noting that $\gamma_d(K)\geq 1/2$ and $K$ convex and symmetric implies that $0 \in K$, \Cref{thm:main} follows from an easy induction.
+
+The rest of this note works towards the proof of \Cref{lem:key}.
+
+\begin{definition}
+	Given a point $x\in K$, let $w(x)$ be the size of the fibre $F_x$ of $K$ in direction $u$ containing $x$.
+	We then define the sets $K_j$ by
+	\begin{equation*}
+		K_j \defined \set{x\in K \st w(x) \geq jr}.
+	\end{equation*}
+	Then we define the set $L_j$ for $j\geq 1$ to be
+	\begin{equation*}
+		L_j \defined K_{j-1} \setminus K_j,
+	\end{equation*}
+	so that $L_j \union K_j = K_{j-1}$.
+\end{definition}
+
+We now prove a series of lemmas.
+
+\begin{lemma}
+	\label{lem:log-conc}
+	For all $j\geq 1$, we have
+	\begin{equation}
+		\label{eq:log-conc}
+		\gamma_d(K_j)^2 \geq \gamma_d(K_{j-1}) \gamma_d(K_{j-1}).
+	\end{equation}
+\end{lemma}
+
+\begin{proof}
+	First note that, as the set $K$ is convex, set have that
+	\begin{equation*}
+		\frac{K_{j-1} + K_{j+1}}{2} \sseq K_j.
+	\end{equation*}
+	Note further that, as the function $\gamma_d$ is log-concave, we may integrate out the $u$ direction \lhc{why? What does that mean} to deduce that \eqref{eq:log-conc} holds, as required.
+\end{proof}
+
+\lhc{Replace all these numbers with $\delta$ and $1-\delta$?}
+
+\begin{lemma}
+	\label{lem:set-measure}
+	For all $0\leq j\leq 4$, we have
+	\begin{equation*}
+		\gamma_d(L_j) \geq 0.99\gamma_d(L_1).
+	\end{equation*}
+\end{lemma}
+
+\begin{proof}
+	We first prove that
+	\begin{equation}
+		\label{eq:full-set-measure}
+		\gamma_d(K_j) \geq 0.99 \gamma_d(K_0)
+	\end{equation}
+	for all $j\leq 4$.
+	Note that $K_0 \setminus K_j$ is contained in the following slices of space orthogonal to $u$:
+	\begin{equation*}
+		K_0 \setminus K_j \sseq S_j \defined\set{x\in\RR^d \st \absinner{x}{u} \leq j}.
+	\end{equation*}
+	We therefore find that
+	\begin{equation*}
+		\gamma(K_j) \geq \gamma_d(K_0) - \gamma_d(S_j) = \gamma_d(K_0) - \int_{-rj}^{rj}\phi(t)\d t.
+	\end{equation*}
+	Recalling inequality \eqref{eq:trivial-bound} that $\phi(t) \leq 1/2$, we deduce that $\int_{-rj}^{rj}\phi(t)\d t \leq rj \leq 0.01\gamma(K_0)$, where we recall that $t \leq 10^{-3}$ and $j\leq 4$.
+	The fact that $\gamma_d(K_j) \geq 0.99 \gamma_d(K_0)$ then follows immediately.
+
+	Finally, we may compute
+	\begin{align*}
+		\gamma_d(L_j) = \gamma_d(K_{j-1}) - \gamma_d(K_j) 
+		&\geq \frac{\gamma_d(K_{j-1})}{\gamma_d(K_0)} \gamma_d(K_0) - \frac{\gamma_d(K_j)}{\gamma_d(K_1)} \gamma_d(K_1) \\
+		&\geq \frac{\gamma_d(K_{j-1})}{\gamma_d(K_0)} \p[\big]{\gamma_d(K_0) - \gamma_d(K_1)} \\
+		&\geq 0.99\gamma_d(L_1),
+	\end{align*}
+	where in the second line we have used \Cref{lem:log-conc} and the fact that all the measures we deal with are strictly positive, and in the third line we have used inequality \eqref{eq:full-set-measure}.
+\end{proof}
+
+\begin{lemma}
+	\label{lem:shard-measure}
+	For all $1\leq j\leq 4$, we have
+	\begin{equation*}
+		\gamma_d\p[\big]{L_j + [-u,u]} - \gamma_d(L_j) \geq \frac{0.99}{j}\gamma_d(L_j).
+	\end{equation*}
+\end{lemma}
+
+\begin{proof}
+	We compute some integrals.
+	Let $M_j \sseq \RR^d$ consist only of the central point of each fibre of $L_j$ in direction $u$. \lhc{That is a horrible definition.}
+	\begin{align*}
+		\gamma_d\p[\big]{L_j + [-u,u]} - \gamma_d(L_j) 
+		&= \int_{M_j} \int_j^{j+1} \p[\big]{\phi_d(x - tu) + \phi_d(x + tu)} \d t \d x \\
+		&\geq \int_{M_j} \int_j^{j+1} 2\phi_d(x)\phi_d(tu) \d t \d x \\
+		&\geq 2\int_{M_j} \phi_d(x) \int_j^{j+1} \exp\p[\Big]{-\frac{t^2r^2}{2}} \d t \d x. \\
+		&\geq 2\int_{M_j} \phi_d(x) \exp\p[\big]{-25r^2/2} \d x,
+	\end{align*}
+	where in the jump to the second line, we have used \Cref{fact:convex-ish}.
+	We may note that, as $r\leq 10^{-3}$, we have $\exp\p[\big]{-25r^2/2} \geq 0.99$, and also compute that
+	\begin{equation*}
+		\gamma_d(L_j) \leq 2rj\int_{M_j}\phi_d(x)\d x,
+	\end{equation*}
+	as the length of any fibre in $L_j$ is at most $2rj$.
+	The conclusion of \Cref{lem:shard-measure} follows immediately.
+\end{proof}
+
+With these results in hand, we may now prove our key lemma.
+
+\begin{proof}[Proof of \Cref{lem:key}]
+	It suffices to prove that $\gamma_d(T_u K \setminus K) \geq \gamma_d(K \setminus T_u K)$, and so we estimate these two terms.
+
+	Firstly, we may note that $T_u K \setminus K = L_1$ and $K \setminus T_u K = (K_1 + [-u, u]) \setminus K_1$.
+
+	We now compute, noting that the sets $L_j$ are pairwise disjoint,
+	\begin{align*}
+		\gamma_d\p[\big]{(K_1 + [-u, u]) \setminus K_1} 
+		&= \gamma_d\p[\big]{(K_1 + [-u, u])} - \gamma_d(K_1) \\
+		&\geq \sum_{j=2}^4 \p[\Big]{\gamma_d\p[\big]{L_j + [-u,u]} - \gamma_d(L_j)}\\
+		&\geq \sum_{j=2}^4 \p[\bigg]{\frac{0.99}{j}\gamma_d(L_j)} \\
+		&\geq \sum_{j=2}^4 \p[\bigg]{\frac{0.99^2}{j}}\gamma_d(L_1) \\
+		&= 0.99^2 \p[\bigg]{\frac{1}{2} + \frac{1}{3} + \frac{1}{4}} \gamma_d(L_1) \\
+		&> \gamma_d(L_1),
+	\end{align*}
+	and \Cref{lem:key} is proved. \lhc{Break the above up a bit? State where we're using \Cref{lem:set-measure} and \Cref{lem:shard-measure}?}
+\end{proof}
+
+
+%----------------------------------------------------------%
+
+\bibliographystyle{abbrvnat}  
+\renewcommand{\bibname}{Bibliography}
+\bibliography{main}
+
+%----------------------------------------------------------%
+
+\end{document}
