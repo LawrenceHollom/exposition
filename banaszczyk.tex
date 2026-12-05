@@ -23,11 +23,17 @@
 \newcommand{\lhc}[1]{\textcolor{blue}{[~\textbf{Lawrence}: #1~]}}
 \newcommand{\lh}[1]{\textcolor{blue}{#1}}
 
+% Numbering shenanigans
+\renewcommand{\thetheorem}{\arabic{theorem}}
+\renewcommand{\thelemma}{\arabic{theorem}}
+\renewcommand{\thedefinition}{\arabic{theorem}}
+\renewcommand{\thefact}{\arabic{theorem}}
+
 %----------------------------------------------------------%
 
 \begin{document}
 
-\title{\textsc{\bfseries Banaszczyk's $O(\sqrt{\log d})$ bound for Koml\'os}}
+\title{\textsc{\bfseries An exposition of Banaszczyk's bound for the Koml\'os conjecture}}
 
 \renewcommand{\thefootnote}{\fnsymbol{footnote}}
 
@@ -42,8 +48,6 @@
 \maketitle
 
 %----------------------------------------------------------%
-
-\lhc{Todo: get the equation out of the title, figure out how to get rid of the ``0.'' in the numbering, make the writing less rubbish.}
 
 We prove the following theorem, originally due to Banaszczyk \cite{Ban98}.
 The proof is simplified and streamlined as much as possible for the conceptually simplest proof of the following, paying no attention to the constant.
@@ -61,51 +65,69 @@ The proof runs by \lhc{put outline here.}
 \begin{definition}
 	$\gamma_d$ is the standard Gaussian measure on $\RR^d$ with density $\phi_d$ given by
 	\begin{equation*}
-		\phi_d(x) \defined (2\pi)^{-d/2} \exp\p[\Big]{\frac{-\norm{x}_2^2}{2}}.
+		\phi_d(x) \defined (2\pi)^{-d/2} \exp\p[\bigg]{\frac{-\norm{x}_2^2}{2}}.
 	\end{equation*}
 	We will drop the subscript of $d$ when $d=1$.
 \end{definition}
 
-Here is a triviality:
+A simple fact which we will use on several occasions is that $\phi(x)$ is bounded above by $1/2$. 
+This follows from some simple computations:
 \begin{equation}
 	\label{eq:trivial-bound}
-	\phi(x) \leq \frac{1}{2}
+	\phi(x) = (2\pi)^{-1/2} \exp\p[\big]{-\abs{x}^2/2} \leq \frac{1}{\sqrt{2\pi}} < \frac{1}{2}.
 \end{equation}
 
-We need to use the following bound, which follows from simple computations \lhc{which we should perhaps carry out.}
+We need to use the following bound, which follows from simple computations.
 
-\begin{fact}
+\begin{lemma}
 	\label{fact:convex-ish}
 	For all points $x,y\in \RR^d$, we have
 	\begin{equation*}
 		\phi_d(x + y) + \phi_d(x-y) \geq 2\phi_d(x)\phi_d(y).
 	\end{equation*}
-\end{fact}
+\end{lemma}
+
+\begin{proof}
+	Let $t = (\norm{x}_2^2 + \norm{y}_2^2)/2$ and $s = \inner{x}{y}$. 
+	We then have $\norm{x+y}_2^2/2 = t + s$ and $\norm{x-y}_2^2/2 = t - s$, which implies that
+	\begin{align*}
+		(2\pi)^{d/2}\p[\big]{\phi_d(x+y) + \phi_d(x-y)} 
+		&= \exp(-t-s) + \exp(-t+s) \\
+		&\geq 2\exp(-t) \\
+		&\geq \frac{2}{(2\pi)^{d/2}} \exp\p[\bigg]{-\frac{\norm{x}_2^2 + \norm{y}_2^2}{2}} \\
+		&= 2(2\pi)^{d/2}\phi_d(x) \phi_d(y),
+	\end{align*}
+	where, in the first inequality, we have used concavity of the exponential. This proves the lemma.
+\end{proof}
 
 The key definition is the following.
 
 \lhc{todo: be a bit careful about what properties we need $K$ to have.}
 
 \begin{definition}
-	Given a set $K\sseq \RR^d$ and a vector $u\in \RR^d$, define the \emph{transformed set} by
+	Given a convex set $K\sseq \RR^d$ and a vector $u\in \RR^d$, define the \emph{transformed set} by
 	\begin{equation*}
-		T_u K \defined \p[\big]{(K-u) + (K+u)} + [-2u, 2u],
+		T_u K \defined \p[\big]{(K-u) \inter (K+u)} + [-2u, 2u],
 	\end{equation*}
 	where $[-2u, 2u]$ is the convex hull in $\RR^d$ of $\set{-2u, 2u}$.
 \end{definition}
 
-The key lemma is the following.
+We may note that $T_u K$ is convex and satisfies
+\begin{equation*}
+	T_u K \sseq (K-u) \union (K+u).
+\end{equation*}
+The key lemma on which our induction rests is the following.
 
 \begin{lemma}
 	\label{lem:key}
-	Let $K\sseq \RR^d$ have $\gamma_d(K) \geq 1/2$.
+	Let $K\sseq \RR^d$ have $\gamma_d(K) > 1/2$.
 	If $u\in\RR^d$ has length $r\defined \norm{u}_2 \leq 10^{-3}$, then
 	\begin{equation*}
-		\gamma_d(T_u K) \geq \gamma_d(K).
+		\gamma_d(T_u K) > \gamma_d(K).
 	\end{equation*}
 \end{lemma}
 
-Noting that $\gamma_d(K)\geq 1/2$ and $K$ convex and symmetric implies that $0 \in K$, \Cref{thm:main} follows from an easy induction.
+Noting that $\gamma_d(K)> 1/2$ and $K$ convex and symmetric implies that $0 \in K$, \Cref{thm:main} follows from an easy induction.
 
 The rest of this note works towards the proof of \Cref{lem:key}.
 
@@ -134,11 +156,16 @@ We now prove a series of lemmas.
 \end{lemma}
 
 \begin{proof}
-	First note that, as the set $K$ is convex, set have that
+	First note that, as the set $K$ is convex, for all points $x,y \in K$, we have
+	\begin{equation*}
+		w\p[\Big]{\frac{x+y}{2}} \geq \frac{w(x) + w(y)}{2}.
+	\end{equation*}
+	In particular, if $w(x) \geq (j-1)r$ and $w(y) \geq (j+1)r$, then $w((x+y)/2) \geq jr$. 
+	This implies that
 	\begin{equation*}
 		\frac{K_{j-1} + K_{j+1}}{2} \sseq K_j.
 	\end{equation*}
-	Note further that, as the function $\gamma_d$ is log-concave, we may integrate out the $u$ direction \lhc{why? What does that mean} to deduce that \eqref{eq:log-conc} holds, as required.
+	Note further that, as the function $\phi_d$ is log-concave, the goal inequality \eqref{eq:log-conc} holds, as required.
 \end{proof}
 
 \lhc{Replace all these numbers with $\delta$ and $1-\delta$?}
