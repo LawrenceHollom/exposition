@@ -1,0 +1,213 @@
+%----------------------------------------------------------%
+
+%% Global stuff
+\documentclass[reqno,a4paper,11pt]{article}
+\input{header.tex}
+
+% More margin shenanigans
+\usepackage{scrextend}
+
+% Messing around with section headings
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+
+\titleformat{\section}{\centering\bfseries\scshape\Large}{\thesection}{1em}{}
+\titleformat{\subsection}{\bfseries\scshape\large}{\thesubsection}{1em}{}
+\renewcommand{\abstractname}{\scshape Abstract}
+
+%----------------------------------------------------------%
+
+%% Document specific definitions
+
+%% Comments
+\newcommand{\lhc}[1]{\textcolor{blue}{[~\textbf{Lawrence}: #1~]}}
+\newcommand{\lh}[1]{\textcolor{blue}{#1}}
+
+% Numbering shenanigans
+\renewcommand{\thetheorem}{\arabic{theorem}}
+\renewcommand{\thelemma}{\arabic{theorem}}
+\renewcommand{\thedefinition}{\arabic{theorem}}
+\renewcommand{\thefact}{\arabic{theorem}}
+
+%Utils
+\newcommand{\signs}{\set{-1,+1}}
+\newcommand{\cube}{\set{0,1}}
+
+%----------------------------------------------------------%
+
+\begin{document}
+
+\title{\textsc{\bfseries A very short proof of the Koml\'os conjecture}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\author{\textsc{Lawrence Hollom}\footnotemark[1]}
+
+\footnotetext[1]{\href{mailto:lawrence.hollom@epfl.ch}{lawrence.hollom@epfl.ch}. Institute of Mathematics, EPFL, CH-1015 Lausanne, Switzerland}
+
+\renewcommand{\thefootnote}{\arabic{footnote}}
+
+\date{}
+
+\maketitle
+
+%----------------------------------------------------------%
+
+\lhc{Does not yet have citations etc.! \cite{Euc00} to stop the error. Maybe just refer to other paper?}
+
+\lhc{This is still pretty much just Karingula--Lovett phrased in a different way.}
+
+\lhc{With this setup, the only bit of proof that isn't easy (motivation notwithstanding) is finding the initial measure.}
+
+\lhc{Get the equation numbering to not have the dot.}
+
+We prove the following theorem.
+
+\begin{theorem}
+	\label{thm:main}
+	There is a constant $C>0$ such that the following holds for all $n$ and $d$.
+	For all $v_1,\dotsc,v_n \in \RR^d$ with $\norm{v_i}_2 \leq 1$ for all $i$, there are signs $\eps_1,\dotsc,\eps_n\in\signs$ such that
+	\begin{equation}
+		\norm[\bigg]{\sum_{i=1}^n \eps_i v_i}_\infty \leq C.
+	\end{equation}
+\end{theorem}
+
+\begin{definition}
+	Given a set $K\sseq \RR^{d+1} \times \signs^k$ and vector $u\in\RR^{d+1}$, the \emph{shift similarity} $\Delta(K,u)$ is
+	\begin{equation*}
+		\frac{\abs{(K+u)\inter K}}{\abs{K}} \in[0,1].
+	\end{equation*}
+\end{definition}
+
+\begin{lemma}
+	\label{lem:base}
+	Let $\pi\from\RR^{d+1} \to \RR^d$ be the orthogonal projection, removing the last coordinate.
+	There is a symmetric set $K_0 \sseq\RR^{d+1}$ such that $\pi(K_0) = [-C,C]^d$ and $\Delta(K_0,u) \geq 1 - \sqrt{3}/C$
+\end{lemma}
+
+The proof of the above is not trivial.
+
+\begin{definition}
+	Given a set $K\sseq \RR^{d+1} \times \signs^k$ and vector $u\in\RR^{d+1}$, the \emph{$u$-lift of $K$} is the set $K'\sseq \RR^{d+1}\times\signs^{k+1}$ defined by
+	\begin{equation}
+		\label{eq:lift}
+		K' \defined \b[\big]{((K-v)\union(K+v))\times\set{0}} \union \b[\big]{((K-v)\inter(K+v)) \times\set{1}}.
+	\end{equation}
+	Define the sets $K_k$ by setting $K_0$ as in \Cref{lem:base} and then inductively setting $K_{k}$ to be the $v_{k}$-lift of $K_{k-1}$.
+\end{definition}
+
+We prove a series of simple lemmas about the sets $K_k$.
+
+\lhc{Somewhere define that the centre of mass $\mu$ ignores discrete coordinates.}
+
+\begin{lemma}
+	\label{lem:boxes}
+	For all $k$, the set $\pi(K_k)$ is a finite union of boxes.
+\end{lemma}
+
+\begin{proof}
+	We induct.
+	We know that $\pi(K_0)$ is a single box, so the base of our induction holds.
+	The step then follows immediately from \eqref{eq:lift} and the distributivity of intersections over unions.
+\end{proof}
+
+The \emph{parts} of a set $K_k$ are the intersections of $K_k$ with each copy of $\RR^{d+1}$.
+
+\begin{lemma}
+	\label{lem:symmetric}
+	For all $k$, every part of $K_k$ is symmetric.
+\end{lemma}
+
+\begin{proof}
+	This is again an induction, and the base case is immediate.
+	The step then follows from the claim that, if $X$ is symmetric, then so too are $(X-v)\union (X+v)$ and $(X-v)\inter (X+v)$, which are both instant.
+\end{proof}
+
+\begin{lemma}
+	\label{lem:mean-zero}
+	If every part of a set $X\sseq \RR^{d+1}\times\signs^k$ is symmetric, then $\mu(X) = 0$.
+\end{lemma}
+
+\begin{proof}
+	\lhc{Trivial?}
+\end{proof}
+
+Note that \Cref{lem:symmetric,lem:mean-zero} together imply that $\mu(K_n) = 0$.
+
+\begin{lemma}
+	\label{lem:increasing similarity}
+	If $X'$ is the $u$-lift of $X$, then $\Delta(X',w) \geq \Delta(X,w)$ for all vectors $w$.
+\end{lemma}
+
+\begin{proof}
+	Note that $X'$ can be formed by taking two translates, $A$ and $B$, of $X$, and then the parts of $X'$ consist of $A\union B$ and $A\inter B$.
+	A translate of $X'$ can be formed by corresponding translates of $A$ and $B$. 
+	The lemma then follows from the fact that
+	\begin{equation*}
+		\abs{A_1 \inter A_2} + \abs{B_1 \inter B_2} \leq \abs[\big]{(A_1 \union B_1) \inter (A_2 \union B_2)} + \abs[\big]{(A_1 \inter B_1) \inter (A_2 \inter B_2)},
+	\end{equation*}
+	which can easily be seen to hold pointwise.
+\end{proof}
+
+\lhc{Now ``lots of mass in every upper facet.''}
+
+\begin{definition}
+	Define the \emph{upper facet} $U_\l^k$ to be
+	\begin{equation*}
+		U_\l^k \defined \set{(x,b) \in \RR^{d+1}\times\cube^k \st b_\l = 1}.
+	\end{equation*}
+\end{definition}
+
+\begin{lemma}
+	\label{lem:large-similarity}
+	Let \lhc{$\delta$ be something in terms of $C$.}
+	For all $\l\leq k\leq n$, we have $\abs{U_\l^k \inter K_k} \geq (1/2 - \delta)\abs{K_k}$
+\end{lemma}
+
+\begin{proof}
+	Note that, due to \Cref{lem:increasing similarity} and \Cref{lem:base}, we have that $\Delta(K_i, u) \geq 1 - 2\delta$ for every $u$ \lhc{of the right size.}
+	For $\l = k$, the quantity in question is
+	\begin{equation*}
+		\frac{\abs{U_k \inter K_k}}{\abs{K_k}} = \frac{\abs{(K_{k-1} - v_k)\inter (K_{k-1} + v_k)}}{2\abs{K_{k-1}}} = \frac{\Delta(K_{k-1},2v_k)}{2\abs{K_{k-1}}} \geq \frac{1}{2} - \delta.
+	\end{equation*}
+	We may then note that $\abs{U_\l^{k+1} \inter K_{k+1}} = 2\abs{U_\l^{k} \inter K_{k}}$, and the desired inequality follows.
+\end{proof}
+
+Now we are ready to start pulling back.
+
+\begin{definition}
+	A \emph{point mass system} $P$ is \lhc{a point mass system}.
+	The \emph{centre of mass} $\mu(P)$ is \lhc{the centre of mass}.
+	We say that $P$ is a mass system on $K$ if the mass of every part of $P$ equals the corresponding mass of $K$, and $P$ is supported on $K$.
+\end{definition}
+
+\begin{lemma}
+	\label{lem:point-mass-exists}
+	There is a point mass system $P_n$ on $K_n$ with $\mu(P_n) = \mu(K_n) = 0$.
+\end{lemma}
+
+\begin{proof}
+	Apply \Cref{lem:boxes} and put a point in each box; tune the masses accordingly.
+\end{proof}
+
+\begin{lemma}
+	Given a point mass system $P_{k+1}$ on $K_{k+1}$, there is a point mass system $P_k$ on $K_k$ with $\mu(P_k) = \mu(P_{k+1}) + \eps_{k+1}v_{k+1}$ for some $\eps_{k+1} = \pm1$.
+\end{lemma}
+
+\begin{proof}
+	\lhc{The pullback and intervals and stuff. There's a tiny bit of non-triviality here.}
+\end{proof}
+
+
+Putting this all together, we find a point mass system $P_0$ on $K_0$ with mean $\mu(P_0) = \sum_{i=1}^n \eps_i v_i$. As $K_0$ is convex, this centre of mass must be inside $K_0$. 
+This proves \Cref{thm:main}.
+
+%----------------------------------------------------------%
+
+\bibliographystyle{abbrvnat}  
+\renewcommand{\bibname}{Bibliography}
+\bibliography{main}
+
+%----------------------------------------------------------%
+
+\end{document}
