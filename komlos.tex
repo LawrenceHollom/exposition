@@ -28,6 +28,7 @@
 \renewcommand{\thelemma}{\arabic{theorem}}
 \renewcommand{\thedefinition}{\arabic{theorem}}
 \renewcommand{\thefact}{\arabic{theorem}}
+\renewcommand{\theequation}{\arabic{equation}}
 
 %Utils
 \newcommand{\signs}{\set{-1,+1}}
@@ -53,13 +54,9 @@
 
 %----------------------------------------------------------%
 
-\lhc{Does not yet have citations etc.! \cite{Euc00} to stop the error. Maybe just refer to other paper?}
+% \lhc{Does not yet have citations etc.! \cite{Euc00} to stop the error. Maybe just refer to other paper?}
 
-\lhc{This is still pretty much just Karingula--Lovett phrased in a different way.}
-
-\lhc{With this setup, the only bit of proof that isn't easy (motivation notwithstanding) is finding the initial measure.}
-
-\lhc{Get the equation numbering to not have the dot.}
+% \lhc{With this setup, the only bit of proof that isn't easy (motivation notwithstanding) is finding the initial measure.}
 
 We prove the following theorem.
 
@@ -72,75 +69,73 @@ We prove the following theorem.
 	\end{equation}
 \end{theorem}
 
+We will work with sets $X \sseq \RR^d\times\cube^k$; the $\cube^k$ part of this distribution will only be thought of as an arbitrary two-element discrete set; it could have any labels.
+We abuse notation and, for a vector $u\in\RR^d$, write $X+u$ to mean $\set{(x+u,b) \st (x,b)\in X}$, i.e.\ the addition is carried out only on the discrete part.
+
+The following definition records the key property we will require of our sets.
+
 \begin{definition}
-	Given a set $K\sseq \RR^{d+1} \times \signs^k$ and vector $u\in\RR^{d+1}$, the \emph{shift similarity} $\Delta(K,u)$ is
+	For fixed $\delta > 0$, we say that a set $X\sseq \RR^d \times \cube^k$ is \emph{$\delta$-almost translationally invariant}, or \emph{$\delta$-invariant} for short, if for all vectors $u\in\RR^d$ with $\norm{u}_2 \leq 1$, we have
 	\begin{equation*}
-		\frac{\abs{(K+u)\inter K}}{\abs{K}} \in[0,1].
+		\frac{\abs{(K+u)\inter K}}{\abs{K}} \geq 1 - \delta.
 	\end{equation*}
 \end{definition}
 
+The first important property of the above definition that we use is that there are $\delta$-invariant subsets of a box of sufficiently large constant size.
+
 \begin{lemma}
 	\label{lem:base}
-	Let $\pi\from\RR^{d+1} \to \RR^d$ be the orthogonal projection, removing the last coordinate.
-	There is a symmetric set $K_0 \sseq\RR^{d+1}$ such that $\pi(K_0) = [-C,C]^d$ and $\Delta(K_0,u) \geq 1 - \sqrt{3}/C$
+	For all $d\geq 1$ and $\delta > 0$ there exists $C = C(\delta) > 0$ such that there is a $\delta$-invariant symmetric set $K \sseq [-C,C]^d$.
 \end{lemma}
 
-The proof of the above is not trivial.
+The proof of the above is, in some lights, the most non-trivial part of this whole proof. As it is much longer than other proofs, we defer it to the end.
 
 \begin{definition}
-	Given a set $K\sseq \RR^{d+1} \times \signs^k$ and vector $u\in\RR^{d+1}$, the \emph{$u$-lift of $K$} is the set $K'\sseq \RR^{d+1}\times\signs^{k+1}$ defined by
+	Given a set $K\sseq \RR^d \times \cube^k$ and vector $u\in\RR^d$, the \emph{$u$-lift of $K$} is the set $K'\sseq \RR^d\times\cube^{k+1}$ defined by
 	\begin{equation}
 		\label{eq:lift}
 		K' \defined \b[\big]{((K-v)\union(K+v))\times\set{0}} \union \b[\big]{((K-v)\inter(K+v)) \times\set{1}}.
 	\end{equation}
-	Define the sets $K_k$ by setting $K_0$ as in \Cref{lem:base} and then inductively setting $K_{k}$ to be the $v_{k}$-lift of $K_{k-1}$.
+	Define the sets $K_k$ by setting $K_0$ to be the set given by \Cref{lem:base} and then inductively setting $K_{k}$ to be the $v_{k}$-lift of $K_{k-1}$.
+
+	For $b\in \cube^k$, the \emph{$b$-part} of $K_k$ is
+	\begin{equation*}
+		K_k(b) \defined K_k \inter \p[\big]{\RR^d\times\set{b}},
+	\end{equation*}
+	i.e.\ those points in $K_k$ with discrete coordinates equal to $b$.
 \end{definition}
 
 We prove a series of simple lemmas about the sets $K_k$.
 
-\lhc{Somewhere define that the centre of mass $\mu$ ignores discrete coordinates.}
+The \emph{centre of mass} of a set $X\sseq \RR^d$ has the expected definition $\tfrac{1}{\abs{X}}\int_X x \d x$. 
+For sets $X\sseq \RR^d\times\cube^k$, we ignore the discrete part:
+\begin{equation*}
+	\mu(X) \defined \frac{1}{\abs{X}}\sum_{b\in\cube^k}\int_{\RR^d} x \ind_{(x,b)\in X} \d x.
+\end{equation*}
+
+The following triviality is used later, so we record it now.
 
 \begin{lemma}
-	\label{lem:boxes}
-	For all $k$, the set $\pi(K_k)$ is a finite union of boxes.
+	\label{lem:symmetric}
+	For all $k$, and all $b\in\cube^k$, the discrete part $K_k(b)$ is symmetric.
+	In particular, $\mu(K_k) = 0$.
 \end{lemma}
 
 \begin{proof}
 	We induct.
-	We know that $\pi(K_0)$ is a single box, so the base of our induction holds.
-	The step then follows immediately from \eqref{eq:lift} and the distributivity of intersections over unions.
+	We know that $K_0$ is symmetric set, so the base of our induction holds.
+	The step then follows immediately from \eqref{eq:lift} and the fact that, if $X$ is symmetric, then so too are the sets $(X-u)\union (X+u)$ and $(X-u)\inter(X+u)$.
+
+	The fact that $\mu(K_k) = 0$ is then immediate.
 \end{proof}
-
-The \emph{parts} of a set $K_k$ are the intersections of $K_k$ with each copy of $\RR^{d+1}$.
-
-\begin{lemma}
-	\label{lem:symmetric}
-	For all $k$, every part of $K_k$ is symmetric.
-\end{lemma}
-
-\begin{proof}
-	This is again an induction, and the base case is immediate.
-	The step then follows from the claim that, if $X$ is symmetric, then so too are $(X-v)\union (X+v)$ and $(X-v)\inter (X+v)$, which are both instant.
-\end{proof}
-
-\begin{lemma}
-	\label{lem:mean-zero}
-	If every part of a set $X\sseq \RR^{d+1}\times\signs^k$ is symmetric, then $\mu(X) = 0$.
-\end{lemma}
-
-\begin{proof}
-	\lhc{Trivial?}
-\end{proof}
-
-Note that \Cref{lem:symmetric,lem:mean-zero} together imply that $\mu(K_n) = 0$.
 
 \begin{lemma}
 	\label{lem:increasing similarity}
-	If $X'$ is the $u$-lift of $X$, then $\Delta(X',w) \geq \Delta(X,w)$ for all vectors $w$.
+	If $X'$ is the $u$-lift of $X\sseq\RR^d \times\cube^k$ and $X$ is $\delta$-invariant, then $X'$ is $\delta$-invariant.
 \end{lemma}
 
 \begin{proof}
-	Note that $X'$ can be formed by taking two translates, $A$ and $B$, of $X$, and then the parts of $X'$ consist of $A\union B$ and $A\inter B$.
+	Note that $X'$ can be formed by taking two translates of $X$, $A = X - u$ and $B = X + u$, of $X$, and then the parts of $X'$ consist of $A\union B$ and $A\inter B$.
 	A translate of $X'$ can be formed by corresponding translates of $A$ and $B$. 
 	The lemma then follows from the fact that
 	\begin{equation*}
@@ -149,26 +144,28 @@ Note that \Cref{lem:symmetric,lem:mean-zero} together imply that $\mu(K_n) = 0$.
 	which can easily be seen to hold pointwise.
 \end{proof}
 
-\lhc{Now ``lots of mass in every upper facet.''}
-
 \begin{definition}
 	Define the \emph{upper facet} $U_\l^k$ to be
 	\begin{equation*}
-		U_\l^k \defined \set{(x,b) \in \RR^{d+1}\times\cube^k \st b_\l = 1}.
+		U_\l^k \defined \set{(x,b) \in \RR^d\times\cube^k \st b_\l = 1}.
 	\end{equation*}
 \end{definition}
 
+With the above definition in hand, we can now state the key fact of the construction: there is lots of mass in every upper facet.
+
 \begin{lemma}
 	\label{lem:large-similarity}
-	Let \lhc{$\delta$ be something in terms of $C$.}
-	For all $\l\leq k\leq n$, we have $\abs{U_\l^k \inter K_k} \geq (1/2 - \delta)\abs{K_k}$
+	For all $\l\leq k\leq n$, we have
+	\begin{equation*}
+		\abs{U_\l^k \inter K_k} \geq \frac{1 - \delta}{2}\abs{K_k}.
+	\end{equation*}
 \end{lemma}
 
 \begin{proof}
-	Note that, due to \Cref{lem:increasing similarity} and \Cref{lem:base}, we have that $\Delta(K_i, u) \geq 1 - 2\delta$ for every $u$ \lhc{of the right size.}
-	For $\l = k$, the quantity in question is
+	Note that, due to \Cref{lem:base,lem:increasing similarity}, we know that every $K_k$ is $\delta$-invariant.
+	This tells us that, for every $k$,
 	\begin{equation*}
-		\frac{\abs{U_k \inter K_k}}{\abs{K_k}} = \frac{\abs{(K_{k-1} - v_k)\inter (K_{k-1} + v_k)}}{2\abs{K_{k-1}}} = \frac{\Delta(K_{k-1},2v_k)}{2\abs{K_{k-1}}} \geq \frac{1}{2} - \delta.
+		\frac{\abs{U_k^k \inter K_k}}{\abs{K_k}} = \frac{\abs{(K_{k-1} - v_k)\inter (K_{k-1} + v_k)}}{2\abs{K_{k-1}}} \geq \frac{1 - \delta}{2}.
 	\end{equation*}
 	We may then note that $\abs{U_\l^{k+1} \inter K_{k+1}} = 2\abs{U_\l^{k} \inter K_{k}}$, and the desired inequality follows.
 \end{proof}
@@ -176,9 +173,12 @@ Note that \Cref{lem:symmetric,lem:mean-zero} together imply that $\mu(K_n) = 0$.
 Now we are ready to start pulling back.
 
 \begin{definition}
-	A \emph{point mass system} $P$ is \lhc{a point mass system}.
-	The \emph{centre of mass} $\mu(P)$ is \lhc{the centre of mass}.
-	We say that $P$ is a mass system on $K$ if the mass of every part of $P$ equals the corresponding mass of $K$, and $P$ is supported on $K$.
+	A \emph{point mass system} $P$ in $\RR^d\times\cube^k$ is a collection of pairs of points of $X$ each with an associated positive mass $m$.
+	The \emph{centre of mass} of $P$ is defined as
+	\begin{equation*}
+		\mu(P) \defined \frac{\sum_{((x,b),m) \in P}mx}{\sum_{((x,b),m) \in P} m}
+	\end{equation*}
+	We say that $P$ is a mass system on $K\sseq \RR^d\times\cube^k$ if, for each $b\in\cube^k$ the mass of $P$ in $\RR^d\times\set{b}$ equals the mass of $K$ in $\RR^d\times\set{b}$, and $P$ is supported on $K$.
 \end{definition}
 
 \begin{lemma}
@@ -187,26 +187,129 @@ Now we are ready to start pulling back.
 \end{lemma}
 
 \begin{proof}
-	Apply \Cref{lem:boxes} and put a point in each box; tune the masses accordingly.
+	For all $b\in\cube^n$, fix a point $(x_b,b)\in K_n$.
+	Note that, by \Cref{lem:symmetric}, we have $(-x_b,b)\in K_n$ too.
+	We then construct our point mass system by assigning mass $\abs{K_n(b)}/2$ to each of the points $(\pm x_b,b)$.
 \end{proof}
 
+Note that it might seem as though we are throwing away all the information about $K_n$ in the above construction.
+Indeed, we are discarding a lot.
+However, the key piece of information we are retaining is essentially that, considering for a moment the discrete coordinates $\cube\ss\RR$, taking a uniform random point $(x,b)\in K_n$, the mean $\EE[b]$ has all components at least $(1-\delta)/2$.
+Noting that there is no reason \emph{a priori} for the sets $K_n(b)$ to be non-empty, this is the non-trivial piece of information that we carry forward.
+
 \begin{lemma}
-	Given a point mass system $P_{k+1}$ on $K_{k+1}$, there is a point mass system $P_k$ on $K_k$ with $\mu(P_k) = \mu(P_{k+1}) + \eps_{k+1}v_{k+1}$ for some $\eps_{k+1} = \pm1$.
+	Given a point mass system $P_{k+1}$ on $K_{k+1}$, there is a point mass system $P_k$ on $K_k$ with
+	\begin{equation*}
+		\mu(P_k) = \mu(P_{k+1}) + 2\delta(\eps_{k+1} + \l/4)v_{k+1}
+	\end{equation*}
+	for some $\eps_{k+1} = \pm1$ and all $\l \in [-1,+1]$.
 \end{lemma}
 
 \begin{proof}
-	\lhc{The pullback and intervals and stuff. There's a tiny bit of non-triviality here.}
+	For every point $(x,b)$ in $P_{k+1}$, let $b = (a,b_{k+1})$.
+	We construct $P_k$ by distributing the mass of such points between $(x-v_{k+1}, a)$ and $(x+v_{k+1}, a)$.
+	If $b_{k+1} = 0$, then at least one of the points $(x\pm v_{k+1}, a)$ is in $K_k$; pick one arbitrarily and send all mass of $(x,b)$ there.
+
+	If $b_{k+1} = 1$, then both the points $(x\pm v_{k+1}, a)$ are in $K_k$; we split the mass of $(x,b)$ between them.
+	However we run the above process, the resulting point mass system $P_k$ will have centre of mass equal to $\mu(P_{k+1}) + \lambda v_{k+1}$ for some $\lambda\in[-1,+1]$.
+	As \Cref{lem:large-similarity} tells us that at least a $(1-\delta)/2$ proportion of the mass of $P_{k+1}$ has $b_{k+1} = 1$, and so the range of $\lambda$ that we can choose in the above forms an interval $I \sseq [-1,+1]$ of size at least $1-\delta$.
+
+	To conclude, we require that either $[\tfrac{3}{2}\delta, \tfrac{5}{2}\delta] \sseq I$ or $[-\tfrac{5}{2}\delta, -\tfrac{3}{2}\delta] \sseq I$.
+	But so long as $5\delta < 1-\delta$, i.e.\ $\delta < 1/6$, then one of these must hold, and we are done.
 \end{proof}
 
 
 Putting this all together, we find a point mass system $P_0$ on $K_0$ with mean $\mu(P_0) = \sum_{i=1}^n \eps_i v_i$. As $K_0$ is convex, this centre of mass must be inside $K_0$. 
-This proves \Cref{thm:main}.
+This proves \Cref{thm:main} (up to proving \Cref{lem:base}), which we do in the following section.
 
 %----------------------------------------------------------%
 
-\bibliographystyle{abbrvnat}  
-\renewcommand{\bibname}{Bibliography}
-\bibliography{main}
+\subsection*{Proof of Lemma \ref{lem:base}}
+
+We prove \Cref{lem:base} by first proving the existence of a certain function $F$, and then constructing $K$ from level-sets of $F$.
+
+\begin{lemma}
+	\label{lem:function}
+	For all $a > 0$, there is a function $F\from \RR^d \to \RR$ supported on $[-a,a]^d$ such that, for all sub-unit vectors $u$, we have $\int \abs{F(x+u) - F(x)} \d x \leq \frac{2\sqrt{3}}{a}\int F(x) \d x$.
+\end{lemma}
+
+\begin{proof}
+	Define the function $f(t) \defined (1-\abs{t/a})^2$ and
+	\begin{equation*}
+		F(x) \defined \prod_{i=1}^d f(x_i).
+	\end{equation*}
+	The only properties of $f$ that we will need are that $f$ is an even, differentiable function on $[0,1]$, and that, if $X\in(0,1)$ is sampled uniformly at random, the random variable $f'(X) / f(X)$ has finite variance.
+
+	By the fundamental theorem of calculus and the triangle inequality, we have
+	\begin{equation*}
+		\abs{F(x) - F(x+u)} = \abs[\bigg]{\int_0^1 \partial_u F(x + tu) \d t} \leq \int_0^1 \abs{\partial_u F(x+tu)}\d t.
+	\end{equation*}
+	Integrating the above over $\RR^d$ and exchanging the order of integration, we find that
+	\begin{equation*}
+		\int_{\RR^d} \int_0^1 \abs{\partial_u F(x+tu)}\d t \d x = \int_0^1 \int_{\RR^d} \abs{\partial_u F(x+tu)}\d x\d t = \int_{\RR^d} \abs{\partial_u F(y)} d y.
+	\end{equation*}
+	Thus it suffices to show that $\int \abs{\partial_u F(x)} \d x \leq \frac{1}{a} \int F(x) \d x$.
+
+	Let $X\in[-a,a]^d$ be the random variable with density given by $F$ (up to normalisation).
+	Then, recalling that $\partial_u F(x) = \sum_i u_i \frac{\partial F}{\partial x_i}(x) = \sum_i u_i F(x) \frac{f'(x_i)}{f(x_i)}$, we have that 
+	\begin{equation*}
+		\frac{\int \abs{\partial_u F(x)} \d x}{\int F(x) \d x} = \EE\b[\bigg]{\abs[\Big]{\sum_i u_i \frac{f'(x_i)}{f(x_i)}}}.
+	\end{equation*}
+	By Cauchy--Schwarz, we find that
+	\begin{equation*}
+		\EE\b[\bigg]{\abs[\Big]{\sum_i u_i \frac{f'(X_i)}{f(X_i)}}} \leq \sqrt{\EE\b[\bigg]{\p[\bigg]{\sum_i u_i \frac{f'(X_i)}{f(X_i)}}^2}} = \sqrt{\EE\b[\bigg]{\sum_i u_i^2 \p[\bigg]{\frac{f'(X_i)}{f(X_i)}}^2}},
+	\end{equation*}
+	where the final equality follows from independence of $X_i$ and $X_j$ for $i\neq j$ and the fact that $f$ is an even function leading to the cross terms having no contribution.
+	As $X_i$ is identically distributed to $X_1$, we have that the above is equal to
+	\begin{equation*}
+		\norm{u}_2 \sqrt{\EE\b[\bigg]{\p[\bigg]{\frac{f'(X_1)}{f(X_1)}}^2}} = \norm{u}_2\sqrt{\frac{1}{\int_{-a}^a f(t) \d t} \int_{-a}^a \frac{f'(t)^2}{f(t)} \d t}.
+	\end{equation*}
+	It can easily be computed that $\int_{-a}^a f(t) \d t = 2a/3$ and $f'(t)^2/f(t) = 4/a^2$ almost everywhere, which, when we recall that $u$ is a sub-unit vector, implies that the above works out to at most $2\sqrt{3}/a$.
+
+	Piecing everything together, we have
+	\begin{equation*}
+		\frac{\int \abs{F(x+u) - F(x)} \d x}{\int F(x) \d x} \leq \frac{\int \abs{\partial_u F(x)} \d x}{\int F(x) \d x} \leq \frac{2\sqrt{3}}{a},
+	\end{equation*}
+	as required.
+\end{proof}
+
+It remains to convert the function $F$ constructed in \Cref{lem:function} to a set. 
+The idea is simply that we should expect the average level-set of $F$ to look similar to its translate, and so we construct a set $K$ by combining a representative selection of level-sets of $F$.
+
+We remark that, with additional effort, one can take a single level-set of $F$ as the desired set, but for ease of exposition we go for the following version, which has an easier proof.
+
+\begin{proof}[Proof of \Cref{lem:base}]
+	We will take $C = 2an$ for $a$ and $n$ to be determined later.
+	Note that $[-C,C]^d$ can naturally be tiled with $(2n)^d$ copies of $Q = [-a,a]^d$. 
+	Pair up these copies into $N = (2n)^d/2$ pairs, each pair symmetric over the origin, and arbitrarily index $Q_1,Q_1',Q_2,Q_2',\dotsc,Q_N,Q_N'$ (so $Q_i,Q_i'$ is a pair for all $i$ with $Q_i' = -Q_i$).
+
+	Place in both $Q_i$ and $Q_i'$ the corresponding translates of the level set $L_i \defined \set{x\in Q\st F(x) \geq i/N}$, and let the resulting set be $K$.
+	Then $K$ is symmetric and we have
+	\begin{equation*}
+		\frac{\abs{K\inter (K+u)}}{\abs{K}} = \frac{\sum_{i=1}^N \abs{L_i \inter (L_i + u)}}{\sum_{i=1}^n \abs{L_i}}.
+	\end{equation*}
+	Each point $x\in Q$ belongs to $\floor{NF(x)} \leq NF(x)$ of the level sets $L_i$, and the number of the level sets containing both $x$ and $x-u$ is
+	\begin{align*}
+		\floor{N\min\set{F(x), F(x-u)}} 
+		&\geq N\min\set{F(x), F(x-u)} - 1 \\
+		&= N\frac{F(x) + F(x-u) - \abs{F(x) - F(x-u)}}{2} - 1.
+	\end{align*}
+	We therefore have that
+	\begin{align*}
+		\frac{\abs{K\inter (K+u)}}{\abs{K}} 
+		&= \frac{\int \floor{N\min\set{F(x), F(x-u)}} \d x} {\abs{K}}\\
+		&\geq \frac{\int F(x) \d x - \frac{1}{2}\int \abs{F(x) - F(x-u)} \d x}{\int F(x)\d x} - \frac{1}{N} \\
+		&\geq 1 - \frac{\sqrt{3}}{a} - \frac{1}{N}.
+	\end{align*}
+	So it suffices that $\frac{\sqrt{3}}{a} + \frac{1}{N} < \delta$; setting $a = 2\sqrt{3}/\delta$ and $n = 1 /\delta$ is sufficient.
+	This gives us $C = 2an = 4\sqrt{3}/\delta^2$.
+\end{proof}
+
+%----------------------------------------------------------%
+
+% \bibliographystyle{abbrvnat}  
+% \renewcommand{\bibname}{Bibliography}
+% \bibliography{main}
 
 %----------------------------------------------------------%
 
