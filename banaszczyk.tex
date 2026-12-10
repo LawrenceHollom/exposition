@@ -4,6 +4,9 @@
 \documentclass[reqno,a4paper,11pt]{article}
 \input{header.tex}
 
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
 % More margin shenanigans
 \usepackage{scrextend}
 
@@ -28,6 +31,10 @@
 \renewcommand{\thelemma}{\arabic{theorem}}
 \renewcommand{\thedefinition}{\arabic{theorem}}
 \renewcommand{\thefact}{\arabic{theorem}}
+\renewcommand{\theequation}{\arabic{equation}}
+
+% Other
+\newcommand{\signs}{\set{-1,+1}}
 
 %----------------------------------------------------------%
 
@@ -50,17 +57,200 @@
 %----------------------------------------------------------%
 
 We prove the following theorem, originally due to Banaszczyk \cite{Ban98}.
-The proof is simplified and streamlined as much as possible for the conceptually simplest proof of the following, paying no attention to the constant.
 
 \begin{theorem}
 	\label{thm:main}
-	For all $v_1,\dotsc,v_n \in \RR^d$ with $\norm{v_i}_2 \leq 1$ for all $i$, there are signs $\eps_1,\dotsc,\eps_n\in\set{-1,+1}$ such that
+	For all $d\geq 2$ and $v_1,\dotsc,v_n \in \RR^d$ with $\norm{v_i}_2 \leq 1$ for all $i$, there are signs $\eps_1,\dotsc,\eps_n\in\signs$ such that
 	\begin{equation}
+		\label{eq:main}
 		\norm[\bigg]{\sum_{i=1}^n \eps_i v_i}_\infty \leq 10^4 \sqrt{\log d}.
 	\end{equation}
 \end{theorem}
 
-The proof runs by \lhc{put outline here.}
+While the broad strokes of the argument we present here are the same as Banaszczyk's, we have simplified and streamlined the proof as much as possible at the cost of the constant in \eqref{eq:main}.
+
+%----------------------------------------------------------%
+
+\section*{Proof outline and motivation}
+
+Write $L$ for the hypercube $[-C\sqrt{\log d},C\sqrt{\log d}]^d$, where $C = 10^4$ is an absolute constant.
+\Cref{thm:main} asks that we find $\eps\in\signs^n$ such that $\sum_i \eps_i v_i \in L$.
+We first manipulate this definition into a form which will be more convenient to work with.
+As the set $L$ is symmetric, for a point $x\in\RR^d$, we have $x\in L$ if and only if $0 \in x + L$, where the sum is Minkowski addition.
+So there is some signed sum in $L$ if and only if $0$ is in the copy of $L$ centred around some signed sum, i.e. 
+\begin{equation}
+	\label{eq:backflip}
+	0 \in \bigcup_{\eps\in\signs^n} \p[\bigg]{L + \sum_{i=1}^n \eps_i v_i}.
+\end{equation}
+So far, it seems like we have done nothing. 
+However, the sets in \eqref{eq:backflip} have a convenient other form: write $L_0 = L = [-C\sqrt{\log d},C\sqrt{\log d}]^d$ and then define for all $1\leq k \leq n$ in turn
+\begin{equation*}
+	L_k \defined (L_{k-1} - v_k) \union (L_{k-1} + v_k).
+\end{equation*}
+With this definition, \eqref{eq:backflip} becomes simply $0 \in L_n$.
+The upshot is that this looks perfect for an induction.
+With this idea, we have the following rough plan of a proof, for some definition of ``big''.
+\begin{enumerate}[label=\arabic*.]
+	\item $L_0$ is ``big''.
+	\item If $L_k$ is ``big'', then $L_{k+1}$ is ``big''.
+	\item If $L_n$ is ``big'', then $0\in L_n$.
+\end{enumerate}
+An immediate issue with this would be the fact that the set $\RR^d\setm{0}$ seems to be quite ``big'', but notably does not contain the origin.
+The solution to this problem is to add a requirement of convexity, which makes the sets much easier to deal with.
+The sets $L_k$ are in general not convex, so we must restrict to smaller sets within them.
+There is a natural way to do this, taking the core $(L_{k-1} - v_k) \inter (L_{k-1} + v_k)$ and extending it as much as possible in the directions $\pm v_k$.
+We arrive at the following definition
+\begin{equation*}
+	T_u K \defined \p[\big]{(K-u) \inter (K+u)} + [-2u, 2u].
+\end{equation*}
+See \Cref{fig:lift} for a diagram of $T_u K$ in a simple case.
+
+%----------------------------------------------------------%
+
+\begin{figure}
+	\centering
+	\begin{tikzpicture}[
+	x=0.75cm,y=0.75cm,
+	font=\normalsize,
+	outline/.style={line width=0.9pt},
+	continuation/.style={line width=1.3pt,line cap=round},
+	arr/.style={-{Latex[length=3.5mm,width=2.6mm]},line width=1.2pt}
+	]
+		% Left: the original square.
+		\draw[outline] (0,1.8) rectangle (3.1,4.9);
+		\node[anchor=south] at (1.55,5.15) {$K$};
+
+		% Arrow to the lifted configuration.
+		\draw[arr] (4.0,3.35) -- (5.15,3.35);
+
+		% Right: shifted downward so the center of the whole right-hand
+		% configuration is horizontally aligned with the center of the left square.
+		\begin{scope}[shift={(0,-1.075)}]
+			% Two congruent squares, offset along the lifting direction.
+			\coordinate (Abl) at (6.4,3.4);
+			\coordinate (Atr) at (9.7,6.7);
+			\coordinate (Bbl) at (7.65,2.15);
+			\coordinate (Btr) at (10.95,5.45);
+
+			% Outer shaded region: diagonal strip bounded by lines parallel to the
+			% lifting vector, leaving corner portions unshaded.
+			\fill[black!16]
+				(7.65,3.4) -- (9.7,3.4) -- (9.7,5.45) --
+				(8.45,6.7) -- (6.4,6.7) -- (6.4,4.65) -- cycle;
+			\fill[black!16]
+				(8.9,2.15) -- (10.95,2.15) -- (10.95,4.2) --
+				(9.7,5.45) -- (7.65,5.45) -- (7.65,3.4) -- cycle;
+
+			% Darker inner overlap.
+			\fill[black!35] (7.65,3.4) rectangle (9.7,5.45);
+
+			% Square outlines.
+			\draw[outline] (Abl) rectangle (Atr);
+			\draw[outline] (Bbl) rectangle (Btr);
+
+			% Diagonal boundaries of the outer shaded strip.
+			\draw[continuation] (6.4,4.65) -- (8.9,2.15);
+			\draw[continuation] (8.45,6.7) -- (10.95,4.2);
+
+			% Label for the translated copy.
+			\node[anchor=south] at (7.0,6.95) {$T_uK$};
+		\end{scope}
+	\end{tikzpicture}
+	\caption{A diagram of the construction of $T_u K$ in $d=2$. The dark shaded region is $(K-u) \inter (K+u)$ and the whole shaded region (both light and dark) is $T_u K$.}
+	\label{fig:lift}
+\end{figure}
+
+%----------------------------------------------------------%
+
+We are not done yet, though, and must add something more to our definition of big-ness, as otherwise $\set{0}$ would be big, but $T_u\set{0} = \emptyset$.
+The correct choice turns out to be the Gaussian measure, leading to the following definition of ``big'':
+\begin{equation*}
+	L \text{ is ``big'' if there is a convex }K\sseq L \text{ with }\gamma(K) > \frac{1}{2},
+\end{equation*}
+where $\gamma$ is the Gaussian measure on $\RR^d$.
+
+With these definitions in hand, all we need to prove is that, for convex $K$ with $\gamma(K) > 1/2$, we have $\gamma(T_u K) > 1/2$ for sufficiently short vectors $u$ (i.e. $\norm{u}_2 < c$ for some constant $c$). 
+In fact, we prove that $\gamma(T_u K) \geq \gamma(K)$ in this case.
+
+How does $T_u K$ differ from $K$ for very short vectors $u$? 
+Look at fibre lengths of $K$ in direction $u$: given $x\in K$, let the size of the fibre in direction $u$ over $x$ be $w(x)\norm{u}_2$.
+If $x\in M$ has $w(x) < 2$, then the fibre of $T_u K$ over $x$ is empty. 
+Otherwise, the fibre grows by $2\norm{u}_2$. 
+
+Let $L_j$ be the region of $K$ for which $2(j-1) \leq w(x) < 2j$.
+See \Cref{fig:construction} for a diagram of these sets.
+As we are working on such a small scale, the Gaussian measure $\gamma_d(L_j)$ is at most the measure of the entire slab of width $2j\norm{u}_2$ around the origin, which is very small.
+By an application of convexity, we will also be able to show that $\gamma_d(L_j)$ cannot be much smaller than $\gamma_d(L_1)$, losing only a constant factor of $0.99$.
+
+Moreover, as we are working on a small scale, we will be able to get precise fibre-by-fibre control over how much bigger $L_j + [-u,u]$ is than $L_j$ (see \Cref{lem:convex-ish} for this fibre-by-fibre control): much like in the Euclidean case, $L_j$ will increase upon adding $[-u,u]$ by roughly a factor of $1 + 1/j$.
+But this means that the gain from $L_2$, $L_3$, and $L_4$ add up to at least $1/2 + 1/3 + 1/4$ times $\gamma_d(L_1)$ (up to the small error terms).
+This coefficient is notably larger than 1, meaning that we have gained mass.
+
+Finally, where does the $\sqrt{\log d}$ come from? 
+We have not yet dealt with the base of the induction, showing that $L_0$ is ``big''.
+This requires $\gamma_d([-x,x]^d) > 1/2$ for some $x$.
+Running through the calculations, as will be done in due course, one arrives at $x > \sqrt{\log d}$, up to some constant.
+
+%----------------------------------------------------------%
+
+\begin{figure}
+	\centering
+	\begin{tikzpicture}[
+	x=1cm,y=1cm,
+	font=\normalsize,
+	outline/.style={line width=0.9pt},
+	transform/.style={line width=0.9pt,dash pattern=on 5pt off 4pt},
+	arr/.style={-{Latex[length=3.5mm,width=2.6mm]},line width=1.1pt}
+	]
+		\pgfmathsetmacro{\a}{0.62}
+		\pgfmathsetmacro{\ulen}{1.10}
+		\pgfmathsetmacro{\ybot}{\a*\ulen*\ulen}
+		\pgfmathsetmacro{\ytop}{5.35}
+
+		% Lifting vector, brought much closer to the body.
+		\node at (0.05,5.95) {$u$};
+		\draw[arr] (-0.65,5.65) -- (0.95,5.65);
+
+		% Convex body K: two mirrored branches of y = a x^2.
+		\pgfmathsetmacro{\xtop}{sqrt(\ytop/\a)}
+		\draw[outline,domain=0:\xtop,samples=80,smooth]
+		plot (\x,{\a*\x*\x});
+		\draw[outline,domain=0:\xtop,samples=80,smooth]
+		plot ({-\x},{\a*\x*\x});
+
+		% Banaszczyk transform T_u K = ((K-u) cap (K+u)) + [-2u,2u].
+		\pgfmathsetmacro{\xstart}{\ulen}
+		\draw[transform,domain=\xstart:\xtop,samples=80,smooth]
+		plot ({\x+\ulen},{\a*\x*\x});
+		\draw[transform,domain=\xstart:\xtop,samples=80,smooth]
+		plot ({-\x-\ulen},{\a*\x*\x});
+		\draw[transform] ({-2*\ulen},\ybot) -- ({2*\ulen},\ybot);
+
+		% Straight horizontal layer boundaries.
+		\pgfmathsetmacro{\yone}{\ybot}
+		\pgfmathsetmacro{\ytwo}{1.45}
+		\pgfmathsetmacro{\ythree}{2.25}
+		\pgfmathsetmacro{\yfour}{3.20}
+		\foreach \yy in {\yone,\ytwo,\ythree,\yfour}{
+			\pgfmathsetmacro{\xx}{sqrt(\yy/\a)}
+			\draw[outline] (-\xx,\yy) -- (\xx,\yy);
+		}
+
+		% Labels.
+		\node at (0,3.90) {$K$};
+		\node[anchor=west] at (3.55,2.95) {$T_uK$};
+		\node at (0,0.34) {$L_1$};
+		\node at (0,{(\yone+\ytwo)/2}) {$L_2$};
+		\node at (0,{(\ytwo+\ythree)/2}) {$L_3$};
+		\node at (0,{(\ythree+\yfour)/2}) {$L_4$};
+	\end{tikzpicture}
+	\caption{A diagram of the sets $L_j$ constructed in the proof. The image is zoomed in on a hypothetical corner of $K$.}
+	\label{fig:construction}
+\end{figure}
+
+\section*{Formal proof}
+
+We first state some preliminary results concerning the Gaussian measure, and then attack the heart of the proof.
 
 \begin{definition}
 	$\gamma_d$ is the standard Gaussian measure on $\RR^d$ with density $\phi_d$ given by
@@ -80,29 +270,29 @@ This follows from some simple computations:
 We need to use the following bound, which follows from simple computations.
 
 \begin{lemma}
-	\label{fact:convex-ish}
-	For all points $x,y\in \RR^d$, we have
+	\label{lem:convex-ish}
+	For all points $x,y\in \RR^d$ and all $s \geq t \geq 0$, we have
 	\begin{equation*}
-		\phi_d(x + y) + \phi_d(x-y) \geq 2\phi_d(x)\phi_d(y).
+		\phi_d(x+sy) + \phi_d(x-sy) \geq \p[\big]{\phi_d(x+ty) + \phi_d(x-ty)}\exp\p[\bigg]{\frac{(t^2-s^2)\norm{y}_2^2}{2}}.
 	\end{equation*}
 \end{lemma}
 
 \begin{proof}
-	Let $t = (\norm{x}_2^2 + \norm{y}_2^2)/2$ and $s = \inner{x}{y}$. 
-	We then have $\norm{x+y}_2^2/2 = t + s$ and $\norm{x-y}_2^2/2 = t - s$, which implies that
-	\begin{align*}
-		(2\pi)^{d/2}\p[\big]{\phi_d(x+y) + \phi_d(x-y)} 
-		&= \exp(-t-s) + \exp(-t+s) \\
-		&\geq 2\exp(-t) \\
-		&\geq \frac{2}{(2\pi)^{d/2}} \exp\p[\bigg]{-\frac{\norm{x}_2^2 + \norm{y}_2^2}{2}} \\
-		&= 2(2\pi)^{d/2}\phi_d(x) \phi_d(y),
-	\end{align*}
-	where, in the first inequality, we have used concavity of the exponential. This proves the lemma.
+	As the function $\cosh$ is increasing on $[0,\infty)$, we have $\cosh(s\inner{x}{y}) \geq \cosh(y\inner{x}{y})$, and therefore
+	\begin{equation*}
+		\exp\p[\bigg]{\frac{-\norm{x}_2^2 - s^2\norm{y}_2^2}{2}}\cosh(s\inner{x}{y}) \geq \exp\p[\bigg]{\frac{-\norm{x}_2^2 - s^2\norm{y}_2^2}{2}}\cosh(t\inner{x}{y}).
+	\end{equation*}
+	Recalling that $\cosh(z) = (e^z + e^{-z})/2$, the left-hand side of the above rearranges to exactly $\phi_d(x+sy) + \phi_d(x-sy)$ up to the normalising constant $(2\pi)^{-d/2}$.
+	Similarly, we may pull out a factor of $\exp((t^2-s^2)\norm{y}_2^2/2)$ and the rest rearranges to $\phi_d(x+ty) + \phi_d(x-ty)$, proving the desired result.
 \end{proof}
 
-The key definition is the following.
+We will also use the following standard bound on the Gaussian tail:
+\begin{equation}
+	\label{eq:tail-bound}
+	\int_a^\infty \phi(t) \d t \leq e^{-a^2/2}.
+\end{equation}
 
-\lhc{todo: be a bit careful about what properties we need $K$ to have.}
+As discussed earlier, the key definition in the present proof is the following.
 
 \begin{definition}
 	Given a convex set $K\sseq \RR^d$ and a vector $u\in \RR^d$, define the \emph{transformed set} by
@@ -123,19 +313,18 @@ The key lemma on which our induction rests is the following.
 	Let $K\sseq \RR^d$ have $\gamma_d(K) > 1/2$.
 	If $u\in\RR^d$ has length $r\defined \norm{u}_2 \leq 10^{-3}$, then
 	\begin{equation*}
-		\gamma_d(T_u K) > \gamma_d(K).
+		\gamma_d(T_u K) \geq \gamma_d(K).
 	\end{equation*}
 \end{lemma}
 
-Noting that $\gamma_d(K)> 1/2$ and $K$ convex and symmetric implies that $0 \in K$, \Cref{thm:main} follows from an easy induction.
-
-The rest of this note works towards the proof of \Cref{lem:key}.
+Noting that $\gamma_d(K)> 1/2$ and $K$ convex implies that $0 \in K$, \Cref{thm:main} will follow from an easy induction, to be done at the end of the manuscript.
+Until then, we work towards the proof of \Cref{lem:key}.
 
 \begin{definition}
-	Given a point $x\in K$, let $w(x)$ be the size of the fibre $F_x$ of $K$ in direction $u$ containing $x$.
+	Given a point $x\in K$, let $F_x$ be the fibre of $K$ in direction $u$ containing $x$ and let $w(x) = \abs{F_x}/r$.
 	We then define the sets $K_j$ by
 	\begin{equation*}
-		K_j \defined \set{x\in K \st w(x) \geq jr}.
+		K_j \defined \set{x\in K \st w(x) \geq 2j}.
 	\end{equation*}
 	Then we define the set $L_j$ for $j\geq 1$ to be
 	\begin{equation*}
@@ -145,13 +334,14 @@ The rest of this note works towards the proof of \Cref{lem:key}.
 \end{definition}
 
 We now prove a series of lemmas.
+The first of these combines the convexity of the set $K$ with the log-concavity of the Gaussian density to control the relative sizes of $K_j$.
 
 \begin{lemma}
 	\label{lem:log-conc}
 	For all $j\geq 1$, we have
 	\begin{equation}
 		\label{eq:log-conc}
-		\gamma_d(K_j)^2 \geq \gamma_d(K_{j-1}) \gamma_d(K_{j-1}).
+		\gamma_d(K_j)^2 \geq \gamma_d(K_{j+1}) \gamma_d(K_{j-1}).
 	\end{equation}
 \end{lemma}
 
@@ -160,35 +350,39 @@ We now prove a series of lemmas.
 	\begin{equation*}
 		w\p[\Big]{\frac{x+y}{2}} \geq \frac{w(x) + w(y)}{2}.
 	\end{equation*}
-	In particular, if $w(x) \geq (j-1)r$ and $w(y) \geq (j+1)r$, then $w((x+y)/2) \geq jr$. 
+	In particular, if $w(x) \geq j-1$ and $w(y) \geq j+1$, then $w((x+y)/2) \geq j$. 
 	This implies that
 	\begin{equation*}
 		\frac{K_{j-1} + K_{j+1}}{2} \sseq K_j.
 	\end{equation*}
-	Note further that, as the function $\phi_d$ is log-concave, the goal inequality \eqref{eq:log-conc} holds, as required.
+	Note further that, as the function $\phi_d$ is log-concave, we may apply Pr\'ekopa--Leindler to the functions $f=\ind_{K_{j-1}}\phi_d$, $g=\ind_{K_{j+1}}\phi_d$, and $h=\ind_{K_j}\phi_d$, which satisfy $h((x+y)/2) \geq \sqrt{f(x)g(y)}$, to deduce that
+	\begin{equation*}
+		\int h \geq \sqrt{\p[\Big]{\int f} \p[\Big]{\int g}},
+	\end{equation*}
+	from which the desired inequality follows immediately.
 \end{proof}
 
-\lhc{Replace all these numbers with $\delta$ and $1-\delta$?}
+The next lemma proves that, for small integers $j$, the sets $L_j$ are not much smaller than $L_1$.
 
 \begin{lemma}
 	\label{lem:set-measure}
-	For all $0\leq j\leq 4$, we have
+	For all $1\leq j\leq 4$, we have
 	\begin{equation*}
 		\gamma_d(L_j) \geq 0.99\gamma_d(L_1).
 	\end{equation*}
 \end{lemma}
 
 \begin{proof}
-	We first prove that
+	We first prove that, for all $1\leq j\leq 4$, we have
 	\begin{equation}
 		\label{eq:full-set-measure}
-		\gamma_d(K_j) \geq 0.99 \gamma_d(K_0)
+		\gamma_d(K_j) \geq 0.99 \gamma_d(K_0).
 	\end{equation}
-	for all $j\leq 4$.
-	Note that $K_0 \setminus K_j$ is contained in the following slices of space orthogonal to $u$:
+	Note that the measure of $K_0 \setminus K_j$ is bounded by that of the central slab orthogonal to $u$: define the slab as
 	\begin{equation*}
-		K_0 \setminus K_j \sseq S_j \defined\set{x\in\RR^d \st \absinner{x}{u} \leq j}.
+		S_j \defined\set{x\in\RR^d \st \absinner{x}{u} \leq j}.
 	\end{equation*}
+	Then $\gamma_d(K_0 \setminus K_j) \leq \gamma_d(S_j)$ can be seen to hold by looking fibre-by-fibre.
 	We therefore find that
 	\begin{equation*}
 		\gamma(K_j) \geq \gamma_d(K_0) - \gamma_d(S_j) = \gamma_d(K_0) - \int_{-rj}^{rj}\phi(t)\d t.
@@ -196,15 +390,23 @@ We now prove a series of lemmas.
 	Recalling inequality \eqref{eq:trivial-bound} that $\phi(t) \leq 1/2$, we deduce that $\int_{-rj}^{rj}\phi(t)\d t \leq rj \leq 0.01\gamma(K_0)$, where we recall that $t \leq 10^{-3}$ and $j\leq 4$.
 	The fact that $\gamma_d(K_j) \geq 0.99 \gamma_d(K_0)$ then follows immediately.
 
-	Finally, we may compute
+	To conclude, we may first note that \Cref{lem:log-conc} implies that
+	\begin{equation*}
+		\frac{\gamma_d(K_j)}{\gamma_d(K_{j-1})} \leq \frac{\gamma_d(K_{j-1})}{\gamma_d(K_{j-2})} \leq \dotsb \leq \frac{\gamma_d(K_1)}{\gamma_d(K_0)},
+	\end{equation*}
+	and so we find that $\gamma_d(K_{j-1})/\gamma_d(K_0) \geq \gamma_d(K_j)/\gamma_d(K_1)$. We may apply this as follows.
 	\begin{align*}
 		\gamma_d(L_j) = \gamma_d(K_{j-1}) - \gamma_d(K_j) 
 		&\geq \frac{\gamma_d(K_{j-1})}{\gamma_d(K_0)} \gamma_d(K_0) - \frac{\gamma_d(K_j)}{\gamma_d(K_1)} \gamma_d(K_1) \\
 		&\geq \frac{\gamma_d(K_{j-1})}{\gamma_d(K_0)} \p[\big]{\gamma_d(K_0) - \gamma_d(K_1)} \\
 		&\geq 0.99\gamma_d(L_1),
 	\end{align*}
-	where in the second line we have used \Cref{lem:log-conc} and the fact that all the measures we deal with are strictly positive, and in the third line we have used inequality \eqref{eq:full-set-measure}.
+	where in the third line we have used inequality \eqref{eq:full-set-measure}.
 \end{proof}
+
+The next lemma measures how much the set $L_j$ grows under the transformation $T_u$. 
+In essence, it states that the growth is comparable to what would be expected in the Euclidean case: each fibre, of length between $2(j-1)r$ and $2jr$, is lengthened by $2r$.
+In moving to the Gaussian measure, as the fibres we consider are very short, we only lose a factor of $0.99$.
 
 \begin{lemma}
 	\label{lem:shard-measure}
@@ -215,42 +417,84 @@ We now prove a series of lemmas.
 \end{lemma}
 
 \begin{proof}
-	We compute some integrals.
-	Let $M_j \sseq \RR^d$ consist only of the central point of each fibre of $L_j$ in direction $u$. \lhc{That is a horrible definition.}
-	\begin{align*}
-		\gamma_d\p[\big]{L_j + [-u,u]} - \gamma_d(L_j) 
-		&= \int_{M_j} \int_j^{j+1} \p[\big]{\phi_d(x - tu) + \phi_d(x + tu)} \d t \d x \\
-		&\geq \int_{M_j} \int_j^{j+1} 2\phi_d(x)\phi_d(tu) \d t \d x \\
-		&\geq 2\int_{M_j} \phi_d(x) \int_j^{j+1} \exp\p[\Big]{-\frac{t^2r^2}{2}} \d t \d x. \\
-		&\geq 2\int_{M_j} \phi_d(x) \exp\p[\big]{-25r^2/2} \d x,
-	\end{align*}
-	where in the jump to the second line, we have used \Cref{fact:convex-ish}.
-	We may note that, as $r\leq 10^{-3}$, we have $\exp\p[\big]{-25r^2/2} \geq 0.99$, and also compute that
+	We work fibre-by-fibre, and to this end define the set $M_j$ of midpoints of fibres of $L_j$:
 	\begin{equation*}
-		\gamma_d(L_j) \leq 2rj\int_{M_j}\phi_d(x)\d x,
+		M_j \defined \set{y\in L_j \st \exists x\in L_j \text{ such that } y \text{ is the midpoint of }F_x}.
 	\end{equation*}
-	as the length of any fibre in $L_j$ is at most $2rj$.
-	The conclusion of \Cref{lem:shard-measure} follows immediately.
+	With this notation, we may write
+	\begin{equation*}
+		\gamma_d\p[\big]{L_j + [-u,u]} - \gamma_d(L_j) = \int_{M_j} \int_{\frac{w(x)}{2}}^{\frac{w(x)}{2}+1}\p[\big]{\phi_d(x+tu) + \phi_d(x-tu)}\d t\d x.
+	\end{equation*}
+	We will apply \Cref{lem:convex-ish} with $s = j(t-w(x)/2)$, first noting that $\d s = j \d t$ and
+	\begin{equation*}
+		\exp\p[\bigg]{\frac{(s^2-t^2)r^2}{2}} \geq \exp\p[\bigg]{\frac{-25r^2}{2}} \geq 0.99,
+	\end{equation*}
+	where we have used the fact that $r\leq 10^{-3}$.
+	With these facts in hand, \Cref{lem:convex-ish} gives
+	\begin{align*}
+		\int_{\frac{w(x)}{2}}^{\frac{w(x)}{2}+1}\p[\big]{\phi_d(x+tu) + \phi_d(x-tu)}\d t 
+		&\geq \frac{0.99}{j}\int_0^j\p[\big]{\phi_d(x+su) + \phi_d(x-su)}\d s \\
+		&=\frac{0.99}{j}\int_{F_x}\phi_d(y) \d y.
+	\end{align*}
+	We may then piece everything together to find
+	\begin{equation*}
+		\gamma_d\p[\big]{L_j + [-u,u]} - \gamma_d(L_j) \geq \frac{0.99}{j}\int_{M_j} \int_{F_x}\phi_d(y) \d y \d x = \frac{0.99}{j}\gamma_d(L_j),
+	\end{equation*}
+	as required.
 \end{proof}
 
 With these results in hand, we may now prove our key lemma.
 
 \begin{proof}[Proof of \Cref{lem:key}]
-	It suffices to prove that $\gamma_d(T_u K \setminus K) \geq \gamma_d(K \setminus T_u K)$, and so we estimate these two terms.
+	It suffices to prove that $\gamma_d(T_u K \setminus K) > \gamma_d(K \setminus T_u K)$, and so we estimate these two terms.
 
-	Firstly, we may note that $T_u K \setminus K = L_1$ and $K \setminus T_u K = (K_1 + [-u, u]) \setminus K_1$.
+	Firstly, we may note that $K \setminus T_u K = L_1$ and $T_u K \setminus K = (K_1 + [-u, u]) \setminus K_1$.
+	We may now recall that the sets $L_j$ for $j\geq 2$ are pairwise disjoint subsets of $K_1$, and every fibre $F_x$ of $K_1$ in the direction of $u$ is contained entirely in exactly one set $L_j$, and thus compute
+	\begin{equation*}
+		\gamma_d\p{T_u K \setminus K} = \gamma_d\p[\big]{(K_1 + [-u, u]) \setminus K_1} \geq \sum_{j=2}^4 \p[\Big]{\gamma_d\p[\big]{(L_j + [-u,u]) \setminus L_j}}.
+	\end{equation*}
+	We may now apply \Cref{lem:shard-measure} to deduce that, for all $2\leq j\leq 4$,
+	\begin{equation*}
+		\gamma_d\p[\big]{(L_j + [-u,u]) \setminus L_j} = \gamma_d\p[\big]{L_j + [-u,u]} - \gamma_d(L_j) \geq \frac{0.99}{j}\gamma_d(L_j).
+	\end{equation*}
+	Finally, we may apply \Cref{lem:set-measure} to $\gamma_d(L_j)$ to find that
+	\begin{equation*}
+		\gamma_d\p{T_u K \setminus K} \geq \sum_{j=2}^4 \frac{0.99^2}{j}\gamma_d(L_1) = 0.99^2\p[\bigg]{\frac{1}{2} + \frac{1}{3} + \frac{1}{4}} \gamma_d(L_1).
+	\end{equation*}
+	Finally, we may note that $\frac{1}{2} + \frac{1}{3} + \frac{1}{4} = \frac{13}{12} > \frac{1}{0.99^2}$, and so
+	\begin{equation*}
+		\gamma_d\p{T_u K \setminus K} > \gamma_d(L_1) = \gamma_d\p{ K \setminus T_u K},
+	\end{equation*}
+	and \Cref{lem:key} is proved.
+\end{proof}
 
-	We now compute, noting that the sets $L_j$ are pairwise disjoint,
-	\begin{align*}
-		\gamma_d\p[\big]{(K_1 + [-u, u]) \setminus K_1} 
-		&= \gamma_d\p[\big]{(K_1 + [-u, u])} - \gamma_d(K_1) \\
-		&\geq \sum_{j=2}^4 \p[\Big]{\gamma_d\p[\big]{L_j + [-u,u]} - \gamma_d(L_j)}\\
-		&\geq \sum_{j=2}^4 \p[\bigg]{\frac{0.99}{j}\gamma_d(L_j)} \\
-		&\geq \sum_{j=2}^4 \p[\bigg]{\frac{0.99^2}{j}}\gamma_d(L_1) \\
-		&= 0.99^2 \p[\bigg]{\frac{1}{2} + \frac{1}{3} + \frac{1}{4}} \gamma_d(L_1) \\
-		&> \gamma_d(L_1),
-	\end{align*}
-	and \Cref{lem:key} is proved. \lhc{Break the above up a bit? State where we're using \Cref{lem:set-measure} and \Cref{lem:shard-measure}?}
+The last ingredient we require before proving \Cref{thm:main} is to show that our induction can get off the ground.
+
+\begin{lemma}
+	\label{lem:base}
+	We have
+	$\gamma_d([-4\sqrt{\log d}, 4\sqrt{\log d}]^d) > 1/2$.
+\end{lemma}
+
+\begin{proof}
+	As the Gaussian measure is a product measure, we write $a = 4\sqrt{\log d}$ and apply \eqref{eq:tail-bound} to find
+	\begin{equation*}
+		\gamma_d\p[\big]{[-a,a]^d} = \gamma\p[\big]{[-a,a]}^d \geq \p[\big]{1-2 e^{-a^2/2}}^d = (1-2d^{-8})^d.
+	\end{equation*}
+	The above is greater than $1-2d^{-7}$, which is certainly greater than $1/2$ for $d \geq 2$.
+\end{proof}
+
+Finally, we may prove \Cref{thm:main}
+
+\begin{proof}
+	Let $K_0 = [-\sqrt{2\log d}, \sqrt{2\log d}]^d$, which is convex, and we know from \Cref{lem:base} that $\gamma_d(K_0) > 1/2$.
+	Then define, for each $k$ in turn, $u_k = 10^{-3}v_k$ and $K_k \defined T_{u_k}(K_{k-1})$.
+	\Cref{lem:key} then allows us to inductively conclude that $\gamma_d(K_k) > 1/2$ for all $k$.
+	Noting that $T_u(L) \sseq (L-u)\union (L+u)$, recalling condition \eqref{eq:backflip} it suffices to prove that $0\in L_n$.
+
+	Indeed, any convex set $L$ of Gaussian measure $\gamma_d(L) > 1/2$ contains the origin: we know that $\gamma_d(L) + \gamma_d(-L) > 1$ due to symmetry of the Gaussian measure, which implies that $L \inter (-L) \neq \emptyset$. 
+	Thus there is some point $x$ such that $x \in L$ and $-x\in L$.
+	But then convexity implies that $0\in L$, as required.
 \end{proof}
 
 
