@@ -1,0 +1,88 @@
+%----------------------------------------------------------%
+
+%% Global stuff
+\documentclass[reqno,a4paper,11pt]{article}
+\input{header.tex}
+
+% More margin shenanigans
+\usepackage{scrextend}
+
+% Messing around with section headings
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+
+\titleformat{\section}{\centering\bfseries\scshape\Large}{\thesection}{1em}{}
+\titleformat{\subsection}{\bfseries\scshape\large}{\thesubsection}{1em}{}
+\renewcommand{\abstractname}{\scshape Abstract}
+
+%----------------------------------------------------------%
+
+%% Document specific definitions
+
+%% Comments
+\newcommand{\lhc}[1]{\textcolor{blue}{[~\textbf{Lawrence}: #1~]}}
+\newcommand{\lh}[1]{\textcolor{blue}{#1}}
+
+% Numbering shenanigans
+\renewcommand{\thetheorem}{\arabic{theorem}}
+\renewcommand{\thelemma}{\arabic{theorem}}
+\renewcommand{\theproposition}{\arabic{theorem}}
+\renewcommand{\thedefinition}{\arabic{theorem}}
+\renewcommand{\thefact}{\arabic{theorem}}
+\renewcommand{\theequation}{\arabic{equation}}
+
+%Utils
+\newcommand{\signs}{\set{-1,+1}}
+\newcommand{\cube}{\set{0,1}}
+
+%----------------------------------------------------------%
+
+\begin{document}
+
+\title{\textsc{\bfseries Title}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\author{\textsc{Lawrence Hollom}\footnotemark[1]}
+
+\footnotetext[1]{\href{mailto:lawrence.hollom@epfl.ch}{lawrence.hollom@epfl.ch}. Institute of Mathematics, EPFL, CH-1015 Lausanne, Switzerland}
+
+\renewcommand{\thefootnote}{\arabic{footnote}}
+
+\date{}
+
+\maketitle
+
+\begin{abstract}
+  This is a paper which proves some cool stuff.
+\end{abstract}
+
+\sidecomment{This is a sidecomment. Toggle with the \texttt{marginalia} command in \texttt{header.tex}}
+
+%----------------------------------------------------------%
+
+\section{Introduction}
+\label{sec:intro}
+
+Paper goes here.
+We can cite things \cite{Euc00}.
+\lhc{This is a comment.}
+There is also a command to indicate that \lh{something (important) has been changed}.
+
+\begin{theorem}
+	Very important theorem. Boxes can be toggled with the \texttt{ifthmboxes} boolean in \texttt{header.tex} (approx.\ line 70)
+\end{theorem}
+
+\begin{proof}
+	\textit{Quod erat demonstrandum.} Proofs have side-bars, which can be toggled with the \texttt{ifproofbar} boolean in \texttt{header.tex} (approx.\ line 70)
+\end{proof}
+
+%----------------------------------------------------------%
+
+\bibliographystyle{abbrvnat}  
+\renewcommand{\bibname}{Bibliography}
+\bibliography{main}
+
+%----------------------------------------------------------%
+
+\end{document}

@@ -1,0 +1,99 @@
+% Figure 4: figure.png (rotating four corner regions by pi/4).
+% Requires \usepackage{amsmath,tikz} and
+% \usetikzlibrary{arrows.meta,patterns} in the host document.
+% The shaded set is {|x| >= a and |y| >= a}; the right panel is its
+% exact counterclockwise rotation by pi/4, clipped only for display.
+% The four rotated vertices are (0,+/-sqrt(2) a) and (+/-sqrt(2) a,0).
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\normalsize,
+  line cap=butt,line join=miter,
+  axis/.style={draw=black,line width=.65pt,-{Stealth[length=5pt]}},
+  boundary/.style={draw=black,line width=.8pt},
+  tick/.style={draw=black,line width=.65pt},
+  squareguide/.style={draw=black!25,densely dotted,line width=.45pt,
+    line cap=round},
+  region/.style={pattern=north east lines,pattern color=black!60},
+  ticklabel/.style={font=\small,inner sep=1pt,fill=white,
+    text height=2ex,text depth=.3ex},
+  leftticklabel/.style={ticklabel,text height=1ex,text depth=0pt}]
+  \def\cornerA{.75}
+  \def\viewExtent{2.20}
+  \def\rayExtent{4.00}
+  \pgfmathsetmacro{\rotatedA}{sqrt(2)*\cornerA}
+
+  % Left panel: four unbounded quadrants, truncated by a display window.
+  % Only the two actual boundary rays of each quadrant are outlined.
+  % The guide square joins the four nearest corners (+/-a,+/-a).
+  \draw[squareguide] (-\cornerA,-\cornerA)
+    rectangle (\cornerA,\cornerA);
+  \begin{scope}
+    \clip (-\viewExtent,-\viewExtent)
+      rectangle (\viewExtent,\viewExtent);
+    \foreach \sx in {-1,1} {
+      \foreach \sy in {-1,1} {
+        \fill[region] ({\sx*\cornerA},{\sy*\cornerA})
+          rectangle ({\sx*\rayExtent},{\sy*\rayExtent});
+        \draw[boundary] ({\sx*\rayExtent},{\sy*\cornerA})
+          -- ({\sx*\cornerA},{\sy*\cornerA})
+          -- ({\sx*\cornerA},{\sy*\rayExtent});
+      }
+    }
+  \end{scope}
+  \draw[axis] (-2.35,0) -- (2.35,0);
+  \draw[axis] (0,-2.35) -- (0,2.35);
+  \foreach \sgn in {-1,1} {
+    \draw[tick] ({\sgn*\cornerA},-.055)
+      -- ({\sgn*\cornerA},.055);
+    \draw[tick] (-.055,{\sgn*\cornerA})
+      -- (.055,{\sgn*\cornerA});
+  }
+  % One label per quadrant, with label centres related by quarter-turns.
+  % Keep the short labels close to the axes in the left panel.
+  \node[leftticklabel] at (-\cornerA,.30) {$-a$};
+  \node[leftticklabel] at (\cornerA,-.30) {$a$};
+  \node[leftticklabel] at (.30,\cornerA) {$a$};
+  \node[leftticklabel] at (-.30,-\cornerA) {$-a$};
+
+  \draw[axis] (2.85,0) -- (5.05,0)
+    node[midway,above=4pt,align=center] {rotate by\\[2pt]$\pi/4$};
+
+  % Right panel: rotate the very same quadrants, while the axes stay fixed.
+  \begin{scope}[xshift=7.90cm]
+    % Axis-aligned square whose side midpoints are the four rotated corners.
+    \draw[squareguide] (-\rotatedA,-\rotatedA)
+      rectangle (\rotatedA,\rotatedA);
+    \begin{scope}
+      \clip (-\viewExtent,-\viewExtent)
+        rectangle (\viewExtent,\viewExtent);
+      \begin{scope}[rotate=45]
+        \foreach \sx in {-1,1} {
+          \foreach \sy in {-1,1} {
+            \fill[region] ({\sx*\cornerA},{\sy*\cornerA})
+              rectangle ({\sx*\rayExtent},{\sy*\rayExtent});
+            \draw[boundary] ({\sx*\rayExtent},{\sy*\cornerA})
+              -- ({\sx*\cornerA},{\sy*\cornerA})
+              -- ({\sx*\cornerA},{\sy*\rayExtent});
+          }
+        }
+      \end{scope}
+    \end{scope}
+    \draw[axis] (-2.35,0) -- (2.35,0);
+    \draw[axis] (0,-2.35) -- (0,2.35);
+    \foreach \sgn in {-1,1} {
+      \draw[tick] ({\sgn*\rotatedA},-.055)
+        -- ({\sgn*\rotatedA},.055);
+      \draw[tick] (-.055,{\sgn*\rotatedA})
+        -- (.055,{\sgn*\rotatedA});
+    }
+    % The same quarter-turn arrangement, allowing for the longer labels.
+    % Move all four centres .15 cm inward to clear the sloping boundaries.
+    \node[ticklabel] at ({-\rotatedA+.15},.55)
+      {$-\sqrt{2}\,a$};
+    \node[ticklabel] at ({\rotatedA-.15},-.55)
+      {$\sqrt{2}\,a$};
+    \node[ticklabel] at (.55,{\rotatedA-.15})
+      {$\sqrt{2}\,a$};
+    \node[ticklabel] at (-.55,{-\rotatedA+.15})
+      {$-\sqrt{2}\,a$};
+  \end{scope}
+\end{tikzpicture}

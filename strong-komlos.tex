@@ -1,0 +1,325 @@
+%----------------------------------------------------------%
+
+%% Global stuff
+\documentclass[reqno,a4paper,11pt]{article}
+\input{header.tex}
+\usepackage{graphicx,tikz}
+\usetikzlibrary{arrows.meta,patterns,shapes.misc}
+
+% More margin shenanigans
+\usepackage{scrextend}
+
+% Messing around with section headings
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+
+\titleformat{\section}{\centering\bfseries\scshape\Large}{\thesection}{1em}{}
+\titleformat{\subsection}{\bfseries\scshape\large}{\thesubsection}{1em}{}
+\renewcommand{\abstractname}{\scshape Abstract}
+
+%----------------------------------------------------------%
+
+%% Document specific definitions
+
+%% Comments
+\newcommand{\lhc}[1]{\textcolor{blue}{[~\textbf{Lawrence}: #1~]}}
+\newcommand{\lh}[1]{\textcolor{blue}{#1}}
+
+% Numbering shenanigans
+\renewcommand{\thetheorem}{\arabic{theorem}}
+\renewcommand{\thelemma}{\arabic{theorem}}
+\renewcommand{\theproposition}{\arabic{theorem}}
+\renewcommand{\thedefinition}{\arabic{theorem}}
+\renewcommand{\thefact}{\arabic{theorem}}
+\renewcommand{\theequation}{\arabic{equation}}
+
+%Utils
+\newcommand{\signs}{\set{-1,+1}}
+\newcommand{\cube}{\set{0,1}}
+
+% some would say too many columns
+\setcounter{MaxMatrixCols}{20}
+
+%----------------------------------------------------------%
+
+\begin{document}
+
+\title{\textsc{\bfseries Disproof of the strong Koml\'os conjecture}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\author{\textsc{Lawrence Hollom}\footnotemark[1]}
+
+\footnotetext[1]{\href{mailto:lawrence.hollom@epfl.ch}{lawrence.hollom@epfl.ch}. Institute of Mathematics, EPFL, CH-1015 Lausanne, Switzerland}
+
+\renewcommand{\thefootnote}{\arabic{footnote}}
+
+\date{}
+
+\maketitle
+
+%----------------------------------------------------------%
+
+We present a proof of the following theorem, due to Kintali \cite{Kin26}.
+
+\begin{theorem}[Kintali \cite{Kin26}]
+	\label{thm:false}
+	There is a constant $c > 0$ such that, for all positive integers $d$ there is an integer $n = \exp(O(d^2))$ and vectors $v_1,\dotsc,v_n\in\RR^d$ with $\norm{v_i}_2 = 1$ for all $i$ such that, for all signings $\eps_1,\dotsc,\eps_n\in\signs$, we have
+	\begin{equation*}
+		\max_{1\leq k \leq n} \; \norm[\bigg]{\sum_{i=1}^k \eps_i v_i}_\infty \geq c\sqrt{\log d}.
+	\end{equation*}
+\end{theorem}
+
+We first present an outline and motivation of the proof and then give the formal details.
+
+%----------------------------------------------------------%
+
+\section*{Proof outline and motivation}
+
+We now motivate the proof of \Cref{thm:false}, working backwards through the steps in the order they might be discovered.
+
+The first question is how to step from a sequence having a partial sum maximum entry at least $a$ in absolute value to an increased bound.
+The idea behind this is that, if we can somehow force the sequence to simultaneously have two particular entries large (with our choice of which entries), then we can apply a rotation by $\pi/4$ to make a single entry larger; see \Cref{fig:rotate} for a diagram of this.
+
+\begin{figure}[htb]
+    \centering
+	\input{tikz/figure4.tex}
+	\caption{A diagram of how we can rotate coordinates in a two-dimensional space to go from two large entries to one larger entry.}
+	\label{fig:rotate}
+\end{figure}
+
+For ease of discussion of these results, we introduce some terminology now: say that a sequence $v_1,\dotsc,v_n$ of vectors in $\RR^d$ \emph{forces height $a$} if, for all vectors $p\in\RR^d$ (with no condition on the size of $p$) and all sequences of signs $\eps_1,\dotsc,\eps_n$, there is some $0\leq k \leq n$ such that $\norm[\big]{p + \sum_{i=1}^k \eps_i v_i}_\infty \geq a$.
+
+So how do we construct a sequence in which the scenario in \Cref{fig:rotate} occurs? 
+The key here is to be able to force simultaneity: it would be convenient to split the set of coordinates in half, force different things to happen in each half, and then assert that these two events must coincide.
+While this might at first not seem possible, as the two halves share a sign sequence $\eps_1,\dotsc,\eps_n$, and we cannot control where in the sequence the large values are obtained, there is a way around this obstruction.
+
+First, to be able to put vector sequences one after another in series and preserve their desirable properties (namely, having some partial sum with some entry/entries large), instead of just insisting that we should be able to force a large entry, we insist that this should happen even upon addition of any starting vector $p$.
+Then, given two sequences $U$ and $V$, one can produce a larger sequence by putting them one after another; as $V$ can handle the addition of any starting vector $p$, it coming after the sequence $U$ will not stop it from working.
+
+In fact, we can also combine $U$ and $V$ in a more complex way: if these are sequences on $\RR^d$, we can move to $\RR^{2d}$ (noting that there are no constraints on the dimension of the space that we're working in), put $U$ in the first $d$ coordinates of this larger space, and put $V$ in the last $d$ coordinates.
+Then we can combine the sequences by inserting a copy of $V$ between every pair of entries of $U$, as well as at the start and end of the sequence; see \Cref{fig:too-many-columns} for an illustration of this.
+Find where in $U$ the desired conclusion holds, and look at the copy of $V$ just after this point; as these two sequences operate on disjoint coordinates, they do not interfere with each other.
+Therefore, $V$ can force some entry to be large while $U$ has already done this, allowing us to conclude that their implications happen simultaneously.
+
+What do we want our sequences $U$ and $V$ to do? 
+Each is on some number $D$ of coordinates, and to apply our rotation we would need to be able to conclude something of the form ``entries $i$ and $D+i$ are large simultaneously.''
+To do this, we will have $U$ and $V$ perform different roles: $U$ will force many entries to be large simultaneously, and $V$ will force one entry large, with us having some control over which entry is large.
+
+In particular, by carefully combining many copies of a sequence which forces one entry large, we will be able to produce a sequence which forces $d$ entries to be large simultaneously: this will be $U$.
+Similarly, by inserting a contiguous copy of a sequence forcing one entry to be large in each set of $d$ coordinates of a larger space, we can force one entry of any given set of $d$ to be large.
+Combining these two gives us exactly the conditions that we require.
+
+%----------------------------------------------------------%
+
+\section*{Formal proof}
+
+We first introduce the key piece of terminology that we need in this proof.
+
+\begin{definition}
+	\label{def:forces-height}
+	A sequence of vectors $v_1,\dotsc,v_n \in \RR^d$ is said to \emph{force height $a$} if for all $p\in \RR^d$ and all sign sequences $\eps_1,\dotsc,\eps_n \in\signs$ there is $0\leq k \leq n$ such that
+	\begin{equation*}
+		\norm[\bigg]{p + \sum_{i=1}^k \eps_i v_i}_\infty \geq a.
+	\end{equation*}
+	Moreover, say that the sequence of vectors \emph{$\l\times$forces height $a$} if for all $p$ and $\eps$ as above, there is some $k$ such that the vector $p + \sum_{i=1}^k \eps_i v_i$ has at least $\l$ different entries which are at least $a$ in absolute value.
+\end{definition}
+
+Note that we include the $k=0$ case in the above definition so that if $\norm{p}_\infty \geq a$ then we can take $p$ itself as the witness that the height of the sequence is at least $a$.
+
+The key result, from which we will deduce \Cref{thm:false}, is the following.
+
+\begin{proposition}
+	\label{prop:strong-induction}
+	If there is a sequence of $n$ sub-unit vectors in $\RR^d$ which forces height $a$ for some $a > 0$, then there is a sequence of at most $((n+1)d)^{2d}$ sub-unit vectors in $\RR^{2d^2}$ which forces height $\sqrt{2} a$.
+\end{proposition}
+
+Then, noting that the sequence $1$ of the unit vector in $\RR^1$ forces height $1/2$, it is immediate that there cannot be a constant bound on the maximum height of a sequence.
+We perform the computations to check the bounds claimed in \Cref{thm:false} at the end of the section.
+
+The proof of \Cref{prop:strong-induction} which we present has three steps, captured by \Cref{lem:d-large-values,lem:one-of-d,lem:lets-rotate-the-board}.
+
+\begin{lemma}
+	\label{lem:d-large-values}
+	If the sequence $v_1,\dotsc,v_n \in \RR^d$ of sub-unit vectors forces height $a$, then there is an integer $N = (n+1)^d - 1$ and a sequence $u_1,\dotsc,u_N \in \RR^{d^2}$ of sub-unit vectors that $d\times$forces height $a$.
+\end{lemma}
+
+\Cref{lem:d-large-values} gives us half of the desired construction: we can force that at least $d$ entries of a partial sum are large simultaneously.
+
+\begin{lemma}
+	\label{lem:one-of-d}
+	If the sequence $v_1,\dotsc,v_n \in \RR^d$ of sub-unit vectors forces height $a$ and $D \geq d$, then there is an integer $M=\binom{D}{d}n$ and a sequence $w_1,\dotsc,w_M \in \RR^D$ of sub-unit vectors such that, for all $p\in \RR^D$, all sequences $\eps_1,\dotsc,\eps_M \in \signs$ of signs, and all sets $X \sseq [D]$ of size $d$, there is $0 \leq k \leq M$ such that
+	\begin{equation}
+		\label{eq:force-one-of-d}
+		\exists\,\l\in X \text{ such that } \abs[\bigg]{\p[\bigg]{p + \sum_{i=1}^k \eps_i w_i}_\l} \geq a.
+	\end{equation}
+\end{lemma}
+
+\Cref{lem:one-of-d} is what gives us the second half of the target construction: we can force a large entry, but with some control over where: given any $d$ coordinates, we can force that one of those entries is large.
+
+\begin{lemma}
+	\label{lem:lets-rotate-the-board}
+	If the sequence $v_1,\dotsc,v_n\in \RR^{2D}$ of sub-unit vectors is such that, for all $p\in \RR^{2D}$ and all sequences $\eps_1,\dotsc,\eps_n\in\signs$ of signs, there is $0 \leq k \leq n$ and $\l \in [D]$ such that
+	\begin{equation}
+		\label{eq:paired-forcing}
+		\abs[\bigg]{\p[\bigg]{p + \sum_{i=1}^k \eps_i v_i}_\l} \geq a \quad \text{and}\quad \abs[\bigg]{\p[\bigg]{p + \sum_{i=1}^k \eps_i v_i}_{D + \l}} \geq a,
+	\end{equation}
+	then there is a sequence $u_1,\dotsc,u_n \in \RR^{2D}$ of sub-unit vectors which forces height $\sqrt{2}a$.
+\end{lemma}
+
+\Cref{lem:lets-rotate-the-board} actually performs the desired boost: if we can produce a sequence of vectors in $\RR^{2D}$ and a partition of the coordinates into pairs such that there is some partial sum in which both entries in some pair are large simultaneously, then we can convert this into a sequence which forces height $\sqrt{2}a$ through the ``rotation'' step discussed in the proof motivation.
+
+We first show how to combine the above three lemmas into a proof of \Cref{prop:strong-induction} and then prove the three lemmas in turn.
+The idea behind the proof is that we can insert a copy of the sequence produced by \Cref{lem:one-of-d} between every pair of vectors in the sequence produced by \Cref{lem:d-large-values}, where these two sequences are given disjoint coordinate sets, as shown in \Cref{fig:too-many-columns}.
+This is enough to force the pairing property required by \Cref{lem:lets-rotate-the-board} and so give us the required boost.
+
+\begin{figure}[htb]
+    \centering
+	\begin{equation*}\boxed{\begin{matrix}
+		  &   &  &  & \uparrow &  &  &  & \uparrow &  &  &  & \uparrow &   &  &   & \uparrow &  &  &  \\
+		0 & 0 & \dotsc & 0 & u_1 & 0 & \dotsc & 0 & u_2 & 0 & \dotsc & 0 & u_3 &   & \boldsymbol{\cdot}\boldsymbol{\cdot}\boldsymbol{\cdot} &   & u_N & 0 & \dotsc & 0 \\
+		  &   &  &  & \downarrow &  &  &  & \downarrow &  &  &  & \downarrow &   &  &   & \downarrow &  &  &  \\
+		\uparrow & \uparrow &  & \uparrow &  & \uparrow &  & \uparrow &  & \uparrow &  & \uparrow &  &   &  &   &  & \uparrow &  & \uparrow \\
+		w_1 & w_2 & \dotsc & w_M & 0 & w_1 & \dotsc & w_M & 0 & w_1 & \dotsc & w_M & 0 &  & \boldsymbol{\cdot}\boldsymbol{\cdot}\boldsymbol{\cdot} &  & 0 & w_1 & \dotsc & w_M \\
+		\downarrow & \downarrow &  & \downarrow &  & \downarrow &  & \downarrow &  & \downarrow &  & \downarrow &  &   &  &   &  & \downarrow &  & \downarrow \\
+	\end{matrix}}\end{equation*}
+	\caption{The constructed matrix in the proof of \Cref{prop:strong-induction}}
+	\label{fig:too-many-columns}
+\end{figure}
+
+\begin{proof}[Proof of \Cref{prop:strong-induction}]
+	Assume that $v_1,\dotsc,v_n \in \RR^d$ is a sequence of sub-unit vectors which forces height $a$, for some $a > 0$.
+	Apply \Cref{lem:d-large-values} to produce a sequence $u_1,\dotsc,u_N \in \RR^{d^2}$ which forces $d$ entries at least $a$ simultaneously, and apply \Cref{lem:one-of-d} with $D = d^2$ to produce a sequence $w_1,\dotsc,w_M \in \RR^{d^2}$ which forces one of any particular $d$ entries to be at least $a$.
+	Note that $M = \binom{D}{d}n \leq d^{2d} n$.
+
+	We combine these two sequences into a single sequence of vectors in $\RR^{2d^2}$ as follows.
+	First embed the sequences into $\RR^{2d^2}$ by putting each vector $u_1,\dotsc,u_N$ in coordinates $1,\dotsc,d^2$ and filling the rest with zeroes, and conversely putting each vector $w_1,\dotsc,w_M$ in coordinates $d^2+1,\dotsc,2d^2$ and filling the first half with zeroes.
+	We slightly abuse notation by continuing to refer to these vectors as $u_1,\dotsc,u_N$ and $w_1,\dotsc,w_M$.
+	
+	Insert a copy of the sequence $w_1,\dotsc,w_M$ between every $u_i$ and $u_{i+1}$, as well as before $u_1$ and after $u_N$, as shown in \Cref{fig:too-many-columns}.
+	Call the resulting sequence $x_1,\dotsc,x_L$, where 
+	\begin{equation*}
+		L = N + (N+1)M \leq (n+1)^d\p[\big]{nd^{2d}+1} \leq \p[\big]{(n+1)d}^{2d},
+	\end{equation*}
+	as claimed.
+
+	Note that every vector $x_i$ has all its non-zero entries in either the first half or the second half of the coordinates; we can thus consider the entries on either half separately.
+	
+	Firstly, the (now very spread out) copy of the sequence $u_1,\dotsc,u_N$ forces $d$ different entries to be at least $a$ in absolute value simultaneously. 
+	Let $k$ be the index in the sequence $x$ where this occurs---that is, for all $p\in\RR^{2d^2}$ and $\eps\in\signs^L$, there is a set $X\sseq[d^2]$ with $\abs{X} = d$ and $0\leq k\leq L$ such that 
+	\begin{equation*}
+		\forall\;\l \in X, \; \abs[\bigg]{\,\p[\bigg]{p + \sum_{i=1}^k \eps_i x_i}_\l} \geq a.
+	\end{equation*}
+	Let $Y$ be $X$ translated to the second half of the coordinates, i.e.\ $Y \defined \set{\l + d^2 \st \l \in X}$.
+	Consider the copy of $w_1,\dotsc,w_M$ occurring just after the element of the sequence $u_i$ corresponding to position $k$ (or the copy before $u_1$ if $k < M$).
+	Property \eqref{eq:force-one-of-d} of $w_1,\dotsc,w_M$ implies that this sequence forces some entry in $Y$ to be at least $a$.
+
+	This implies that the sequence $x_1,\dotsc,x_L$ forces entries $\l$ and $d^2 + \l$ to simultaneously be at least $a$ in absolute value at some point, which is precisely as required by condition \eqref{eq:paired-forcing} of \Cref{lem:lets-rotate-the-board}.
+	This means that we may apply \Cref{lem:lets-rotate-the-board} to find a sequence which forces height $\sqrt{2} a$, as required, proving \Cref{prop:strong-induction}.
+\end{proof}
+
+It remains to prove the three lemmas.
+
+\medskip
+
+The proof of \Cref{lem:d-large-values} is inductive: to go from $\l\times$forcing to $(\l+1)\times$forcing, we can insert a copy of our original forcing sequence between every pair of elements, using $d$ new coordinates; this provides an extra large entry.
+
+\begin{proof}[Proof of \Cref{lem:d-large-values}]
+	We inductively prove that, for all $\l\geq 1$, there is a sequence $V_\l$ of $(n+1)^\l - 1$ vectors in $\RR^{d\l}$ which $\l\times$forces height $a$.
+
+	For the base case, let $V_1 = (v_1,\dotsc,v_n)$ be the sequence given in the lemma. 
+	Then assume for induction that we have constructed a sequence $V_\l = (u_1,\dotsc,u_m)$ of vectors in $\RR^{d\l}$ for some $\l\geq 1$ which $\l\times$forces height $a$.
+	We construct $V_{\l + 1}$ by taking $V_\l$ and adding $d$ new entries to each vector, all zero.
+	Then insert a copy of the original sequence $v_1,\dotsc,v_n$ living in the $d$ new coordinates between $u_i$ and $u_{i+1}$ for each $i$, as well as before $u_1$ and after $u_m$.
+	This is essentially the same as the construction shown in \Cref{fig:too-many-columns}.
+
+	We know by inductive hypothesis that there is some position $k$ such that the sequence $V_\l$ has at least $\l$ different entries large simultaneously.
+	Look at the copy of $v_1,\dotsc,v_n$ just after this point: it itself forces some entry large, and lives in a disjoint set of coordinates to $V_\l$.
+	Therefore, when it forces some coordinate to be large, the $\l$ large coordinates from $V_\l$ are also still large, so we get $\l + 1$ large coordinates in total.
+	Note moreover that the length condition also carries through: the number of vectors in $V_{\l + 1}$ is
+	\begin{equation*}
+		m + (m+1)n = \p[\big]{(n+1)^\l - 1} + (n+1)^\l n = (n+1)^{\l + 1} - 1,
+	\end{equation*}
+	as required.
+\end{proof}
+
+To prove \Cref{lem:one-of-d}, we can simply put a contiguous copy of $v_1,\dotsc,v_n$ into each possible set of $d$ coordinates in the larger space $\RR^D$.
+
+\begin{proof}[Proof of \Cref{lem:one-of-d}]
+	We directly construct the required sequence out of copies of $v_1,\dotsc,v_n$.
+	Enumerate the sets $X\sseq [D]$ of size $d$ as $X_1,\dotsc,X_m$ for $m = \binom{D}{d}$.
+	Given $i\leq m$, let $V_i$ be the copy of the sequence $v_1,\dotsc,v_n$ placed in $\RR^D$ using the coordinates indexed by $X_i$ and setting other entries to zero.
+	Then let $w_1,\dotsc,w_M$ be formed by appending the sequences $V_1,V_2,\dotsc,V_m$ one after another.
+
+	Given any particular $X$, there is a contiguous copy of $v_1,\dotsc,v_n$ in the sequence $w_1,\dotsc,w_M$ living on the coordinates in $X$.
+	This forces height $a$, and the entry forced to be large is in $X$, as required.
+	Note that $M = \binom{D}{d} n$, as claimed.
+\end{proof}
+
+For the final lemma, \Cref{lem:lets-rotate-the-board}, we simply apply a suitable rotation of space, as shown in \Cref{fig:rotate}.
+
+\begin{proof}[Proof of \Cref{lem:lets-rotate-the-board}]
+	Let $P$ be the following $2\times 2$ real matrix.
+	\begin{equation*}
+		P = \p[\bigg]{\begin{matrix} 1/\sqrt{2} & -1/\sqrt{2} \\ 1/\sqrt{2} & 1/\sqrt{2} \end{matrix}}.
+	\end{equation*} 
+	Note that $P$ applies a rotation of $\pi / 4$ to the plane.
+	Let $e_1,\dotsc,e_{2D}$ be the standard basis for $\RR^{2D}$.
+	Then let $Q$ be the $2D \times 2D$ block matrix consisting of $D$ copies of $P$, one copy to rotate the plane spanned by $e_\l$ and $e_{D+\l}$ for all $1\leq\l \leq D$.
+	We define $u_i = Qv_i$, and claim this suffices.
+	
+	Indeed, assume that condition \eqref{eq:paired-forcing} holds for some $\l$ for starting vector $Q^{-1} p$.
+	Note that, if vector $x\in\RR^2$ has $\abs{x_1}\geq a$ and $\abs{x_2}\geq a$, then
+	\begin{equation*}
+		\norm[\big]{P x}_\infty \geq \sqrt{2} a.
+	\end{equation*}
+	This proves \Cref{lem:lets-rotate-the-board}.
+\end{proof}
+
+With the three lemmas proved, so too is \Cref{prop:strong-induction}.
+It remains to check that the dependencies between the variables are as claimed.
+
+\begin{proof}[Proof of \Cref{thm:false}]
+	We iteratively apply \Cref{prop:strong-induction}, starting with the base of a single vector in $\RR^1$; this forces height $1/2$, and has $n=d=1$.
+	Each application of \Cref{prop:strong-induction} sends $a$ to $\sqrt{2}a$, $d$ to $2d^2$, and $n$ to at most $((n+1)d)^{2d}$.
+	Let $a_k$, $d_k$ and $n_k$ be the values of these parameters after $k$ of the above steps.
+	It is clear that $a_k = 2^{k/2 - 1}$ and $d_k = 2^{\p{2^k-1}}$.
+	We claim that
+	\begin{equation*}
+		n_k \leq 2^{2^{2^{k+1}}} = 2^{4d_k^2}.
+	\end{equation*}
+	Indeed, we may compute
+	\begin{align*}
+		\log_2 n_{k+1} 
+		&\leq 2d_k \p[\big]{\log_2(n_k + 1) + \log_2 d_k} \\
+		&\leq 2d_k \p[\big]{4d_k^2 +1 + \log_2 d_k} \\
+		&\leq 16d_k^4 \\
+		&= 4d_{k+1}^2,
+	\end{align*}
+	as claimed.
+
+	Now, given an integer $d\geq 1$, take $k$ maximal such that $d_k \leq d$.
+	Maximality of $k$ implies that $d_k \geq \sqrt{d/2}$.
+	Note that
+	\begin{equation*}
+		n_k \leq 2^{4d_k^2} \leq 2^{4d^2} = \exp\p[\big]{O(d^2)},
+	\end{equation*}
+	as claimed in the statement of the theorem. 
+	It remains to show that $a_k \geq c\sqrt{\log d}$.
+	Recalling that $\log_2 d_k = 2^k - 1$ and that $a_k = 2^{k/2 - 1}$, we find that
+	\begin{equation*}
+		a_k = \frac{1}{2}\sqrt{1 + \log_2 d_k} \geq \sqrt{\tfrac{1}{4}\p[\big]{\tfrac{1}{2}\log_2 d + \tfrac{1}{2}}} \geq c\sqrt{\log d}
+	\end{equation*}
+	for some constant $c > 0$.
+	Thus \Cref{thm:false} is proved.
+\end{proof}
+
+%----------------------------------------------------------%
+
+\bibliographystyle{abbrvnat}  
+\renewcommand{\bibname}{Bibliography}
+\bibliography{main}
+
+%----------------------------------------------------------%
+
+\end{document}
